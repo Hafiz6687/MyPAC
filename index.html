@@ -413,11 +413,6 @@
       transition: opacity 0.2s, background-color 0.2s;
     }
 
-    .jb-box.disabled-box {
-      background: #f8fafc;
-      opacity: 0.6;
-    }
-
     .sub-panel-card {
       border: 1px solid #f3e8ee;
       background: #ffffff;
@@ -665,13 +660,8 @@ Portal rasmi : jtksm.mohr.gov.my
                 <div><input type="date" id="acTarikhLengkap" class="form-control" style="max-width: 220px;" /></div>
               </div>
               <div class="form-row" style="grid-template-columns: 185px 1fr; margin-bottom: 0;">
-                <label>Kategori Pemohon <span class="req">*</span></label>
-                <div>
-                  <select id="acKategoriPemohon" class="form-control" onchange="kemaskiniKesanKategoriPemohon()">
-                    <option value="Penyedia Penginapan Berpusat" selected>Penyedia Penginapan Berpusat</option>
-                    <option value="Majikan">Majikan</option>
-                  </select>
-                </div>
+                <label>Tarikh Pemeriksaan <span class="req">*</span></label>
+                <div><input type="date" id="acTarikhPemeriksaan" class="form-control" style="max-width: 220px;" /></div>
               </div>
             </div>
 
@@ -681,8 +671,13 @@ Portal rasmi : jtksm.mohr.gov.my
                 <div><input type="text" id="acNoPermohonan" class="form-control" placeholder="Contoh: PAC/10103/2026/131881" value="PAC/10103/2026/131881" /></div>
               </div>
               <div class="form-row" style="grid-template-columns: 185px 1fr;">
-                <label>Tarikh Pemeriksaan <span class="req">*</span></label>
-                <div><input type="date" id="acTarikhPemeriksaan" class="form-control" style="max-width: 220px;" /></div>
+                <label>Kategori Pemohon <span class="req">*</span></label>
+                <div>
+                  <select id="acKategoriPemohon" class="form-control" onchange="kemaskiniKesanKategoriPemohon()">
+                    <option value="Penyedia Penginapan Berpusat" selected>Penyedia Penginapan Berpusat</option>
+                    <option value="Majikan">Majikan</option>
+                  </select>
+                </div>
               </div>
               <div class="form-row" style="grid-template-columns: 185px 1fr; margin-bottom: 0;">
                 <label>Jenis Permohonan</label>
@@ -720,29 +715,30 @@ Portal rasmi : jtksm.mohr.gov.my
                   <input type="text" id="acNegeriSyarikat" class="form-control" placeholder="Negeri" value="JOHOR" />
                 </div>
               </div>
-              <div class="form-row" style="grid-template-columns: 170px 1fr; margin-bottom: 0;">
+              <div class="form-row" style="grid-template-columns: 170px 1fr;">
                 <label>Daerah & Bandar</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                   <input type="text" id="acDaerahSyarikat" class="form-control" placeholder="Daerah" value="KLUANG" />
                   <input type="text" id="acBandarSyarikat" class="form-control" placeholder="Bandar" value="KLUANG" />
                 </div>
               </div>
-            </div>
-
-            <div>
-              <div class="form-row" style="grid-template-columns: 170px 1fr;">
+              <div class="form-row" style="grid-template-columns: 170px 1fr; margin-bottom: 0;">
                 <label>No. Tel</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                   <input type="text" id="acTelPej" class="form-control" placeholder="No. Tel. (Pej)" />
                   <input type="text" id="acTelBimbit" class="form-control" placeholder="No. Tel. Bimbit" />
                 </div>
               </div>
+            </div>
+
+            <div>
               <div class="form-row" style="grid-template-columns: 170px 1fr;">
-                <label>E-mel & No. SSM</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                  <input type="email" id="acEmelSyarikat" class="form-control" placeholder="Contoh: syarikat@domain.com" />
-                  <input type="text" id="acNoSsm" class="form-control" placeholder="No. Pendaftaran SSM" />
-                </div>
+                <label>No. SSM</label>
+                <div><input type="text" id="acNoSsm" class="form-control" placeholder="No. Pendaftaran SSM" /></div>
+              </div>
+              <div class="form-row" style="grid-template-columns: 170px 1fr;">
+                <label>E-mel</label>
+                <div><input type="email" id="acEmelSyarikat" class="form-control" placeholder="Contoh: syarikat@domain.com" /></div>
               </div>
               <div class="form-row" style="grid-template-columns: 170px 1fr;">
                 <label>Syer (Tempatan / Asing)</label>
@@ -792,7 +788,7 @@ Portal rasmi : jtksm.mohr.gov.my
         </div>
       </div>
 
-      <!-- KAD 3: BAHAGIAN B - MAKLUMAT PENGINAPAN & KELUASAN RUANG TIDUR (SEIMBANG KIRI & KANAN) -->
+      <!-- KAD 3: BAHAGIAN B - MAKLUMAT PENGINAPAN & KELUASAN RUANG TIDUR -->
       <div class="form-card">
         <div class="form-card-header">3. Bahagian B — Maklumat Penginapan, Bilik Tidur & Kadar Caj</div>
         <div class="form-card-body">
@@ -817,7 +813,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
 
                 <!-- b) Kelas Bangunan -->
-                <div style="margin-bottom: 14px;">
+                <div>
                   <div class="sub-tajuk-b">b) Kelas Bangunan <span class="req">*</span>:</div>
                   <div class="radio-inline" style="min-height: 28px;">
                     <label><input type="radio" name="acKelasBangunan" value="Berbentuk Dormitori" onchange="kemaskiniKiraanKapasitiDanJustifikasi()" style="accent-color:#be185d;" /> Berbentuk Dormitori (3.0 m²)</label>
@@ -825,8 +821,11 @@ Portal rasmi : jtksm.mohr.gov.my
                   </div>
                 </div>
 
+                <!-- Garisan Pemisah antara b) dan d) -->
+                <div style="border-top: 1px dashed #fbcfe8; margin: 12px 0;"></div>
+
                 <!-- d) Pemilikan Bangunan -->
-                <div style="margin-bottom: 14px;">
+                <div style="margin-bottom: 12px;">
                   <div class="sub-tajuk-b">d) Pemilikan Bangunan:</div>
                   <div class="radio-inline" style="min-height: 28px;">
                     <label><input type="radio" name="acPemilikan" value="Milik Sendiri" style="accent-color:#be185d;" /> Milik Sendiri</label>
@@ -912,35 +911,44 @@ Portal rasmi : jtksm.mohr.gov.my
                 </div>
               </div>
 
-              <!-- g) Kadar Caj atau Sewa (Tanpa pilihan Tiada) -->
+              <!-- g) Kadar Caj atau Sewa (Hanya papar berkaitan pilihan Kategori Pemohon) -->
               <div style="border-top: 1px dashed #fbcfe8; padding-top: 12px;">
                 <div class="sub-tajuk-b" style="margin-bottom: 8px;">g) Kadar Caj atau Sewa Penginapan / Penginapan Berpusat</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                  <div class="jb-box" id="boxCajPekerja">
-                    <div style="font-weight: 700; font-size: 12px; margin-bottom: 4px;">i) Caj kepada pekerja <span style="font-weight:400; color:#64748b;">(*Majikan)</span></div>
-                    <div class="radio-inline" style="min-height: 26px; margin-bottom: 5px; gap: 12px; font-size: 12.5px;">
+
+                <!-- Paparan apabila Kategori Pemohon = Majikan -->
+                <div class="jb-box" id="boxCajPekerja" style="display: none;">
+                  <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 6px;">
+                    i) Caj sewa penginapan kepada pekerja (per pekerja) <span style="font-weight:400; color:#64748b;">(*Kategori Majikan)</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                    <div class="radio-inline" style="min-height: 30px; gap: 14px; font-size: 13px;">
                       <label><input type="radio" name="acCajPekerjaJenis" value="Percuma" style="accent-color:#be185d;" /> Percuma</label>
                       <label><input type="radio" name="acCajPekerjaJenis" value="Bayaran" style="accent-color:#be185d;" /> Bayaran</label>
                     </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                      <input type="text" id="acCajPekerjaRm" class="form-control" style="padding:5px 7px; font-size:12.5px;" placeholder="RM" />
-                      <select id="acCajPekerjaTempoh" class="form-control" style="padding:5px 7px; font-size:12.5px;">
+                    <div style="display: grid; grid-template-columns: 120px 130px; gap: 8px; flex: 1;">
+                      <input type="text" id="acCajPekerjaRm" class="form-control" style="padding:6px 10px; font-size:13px;" placeholder="RM (cth: 100)" />
+                      <select id="acCajPekerjaTempoh" class="form-control" style="padding:6px 10px; font-size:13px;">
                         <option value="sebulan">sebulan</option>
                         <option value="sehari">sehari</option>
                         <option value="minggu">minggu</option>
                       </select>
                     </div>
                   </div>
+                </div>
 
-                  <div class="jb-box" id="boxCajMajikan">
-                    <div style="font-weight: 700; font-size: 12px; margin-bottom: 4px;">ii) Caj kepada majikan <span style="font-weight:400; color:#64748b;">(*Penyedia)</span></div>
-                    <div class="radio-inline" style="min-height: 26px; margin-bottom: 5px; gap: 12px; font-size: 12.5px;">
+                <!-- Paparan apabila Kategori Pemohon = Penyedia Penginapan Berpusat -->
+                <div class="jb-box" id="boxCajMajikan">
+                  <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 6px;">
+                    ii) Caj sewa penginapan kepada majikan (per pekerja) <span style="font-weight:400; color:#64748b;">(*Penyedia Penginapan Berpusat)</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                    <div class="radio-inline" style="min-height: 30px; gap: 14px; font-size: 13px;">
                       <label><input type="radio" name="acCajMajikanJenis" value="Percuma" style="accent-color:#be185d;" /> Percuma</label>
                       <label><input type="radio" name="acCajMajikanJenis" value="Bayaran" style="accent-color:#be185d;" /> Bayaran</label>
                     </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                      <input type="text" id="acCajMajikanRm" class="form-control" style="padding:5px 7px; font-size:12.5px;" placeholder="RM" />
-                      <select id="acCajMajikanTempoh" class="form-control" style="padding:5px 7px; font-size:12.5px;">
+                    <div style="display: grid; grid-template-columns: 120px 130px; gap: 8px; flex: 1;">
+                      <input type="text" id="acCajMajikanRm" class="form-control" style="padding:6px 10px; font-size:13px;" placeholder="RM (cth: 150)" />
+                      <select id="acCajMajikanTempoh" class="form-control" style="padding:6px 10px; font-size:13px;">
                         <option value="sebulan">sebulan</option>
                         <option value="sehari">sehari</option>
                         <option value="minggu">minggu</option>
@@ -1441,7 +1449,7 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     // =========================================================================
-    // KAWALAN KEBOLEHEDITAN KADAR CAJ MENGIKUT KATEGORI PEMOHON
+    // KAWALAN PAPARAN KADAR CAJ MENGIKUT KATEGORI PEMOHON (ATTACHMENT 3)
     // =========================================================================
     function kemaskiniKesanKategoriPemohon() {
       const kat = document.getElementById("acKategoriPemohon")?.value || "Penyedia Penginapan Berpusat";
@@ -1451,16 +1459,10 @@ Portal rasmi : jtksm.mohr.gov.my
       const boxMajikan = document.getElementById("boxCajMajikan");
 
       if (boxPekerja) {
-        boxPekerja.classList.toggle("disabled-box", isPenyedia);
-        boxPekerja.querySelectorAll("input, select").forEach((el) => {
-          el.disabled = isPenyedia;
-        });
+        boxPekerja.style.display = isPenyedia ? "none" : "block";
       }
       if (boxMajikan) {
-        boxMajikan.classList.toggle("disabled-box", !isPenyedia);
-        boxMajikan.querySelectorAll("input, select").forEach((el) => {
-          el.disabled = !isPenyedia;
-        });
+        boxMajikan.style.display = isPenyedia ? "block" : "none";
       }
 
       const catatanEl = document.getElementById("acCatatanKananMs3");
@@ -2519,9 +2521,9 @@ Portal rasmi : jtksm.mohr.gov.my
                               <span style="font-size:6.5pt;">* Untuk pemohon kategori majikan</span>
                             </td>
                             <td style="vertical-align:top; padding:3px 0;">
-                              <div>${kotakTick(d.cajPekerjaJenis === "Percuma")} &nbsp; Percuma</div>
-                              <div style="margin-top:2px;">${kotakTick(d.cajPekerjaJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:75px; text-align:center;">${d.cajPekerjaJenis === "Bayaran" ? d.cajPekerjaRm : "&nbsp;"}</span></div>
-                              <div style="padding-left:65px; font-size:7.2pt;">${formatTempohCaj(d.cajPekerjaJenis, d.cajPekerjaTempoh)}</div>
+                              <div>${kotakTick(!katPenyedia && d.cajPekerjaJenis === "Percuma")} &nbsp; Percuma</div>
+                              <div style="margin-top:2px;">${kotakTick(!katPenyedia && d.cajPekerjaJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:75px; text-align:center;">${!katPenyedia && d.cajPekerjaJenis === "Bayaran" ? d.cajPekerjaRm : "&nbsp;"}</span></div>
+                              <div style="padding-left:65px; font-size:7.2pt;">${!katPenyedia ? formatTempohCaj(d.cajPekerjaJenis, d.cajPekerjaTempoh) : "sebulan/sehari/ minggu"}</div>
                             </td>
                           </tr>
                           <tr>
@@ -2531,9 +2533,9 @@ Portal rasmi : jtksm.mohr.gov.my
                               <span style="font-size:6.5pt;">* Untuk pemohon kategori Penyedia Penginapan Berpusat</span>
                             </td>
                             <td style="vertical-align:top; padding:4px 0;">
-                              <div>${kotakTick(d.cajMajikanJenis === "Percuma")} &nbsp; Percuma</div>
-                              <div style="margin-top:2px;">${kotakTick(d.cajMajikanJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:75px; text-align:center;">${d.cajMajikanJenis === "Bayaran" ? d.cajMajikanRm : "&nbsp;"}</span></div>
-                              <div style="padding-left:65px; font-size:7.2pt;">${formatTempohCaj(d.cajMajikanJenis, d.cajMajikanTempoh)}</div>
+                              <div>${kotakTick(katPenyedia && d.cajMajikanJenis === "Percuma")} &nbsp; Percuma</div>
+                              <div style="margin-top:2px;">${kotakTick(katPenyedia && d.cajMajikanJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:75px; text-align:center;">${katPenyedia && d.cajMajikanJenis === "Bayaran" ? d.cajMajikanRm : "&nbsp;"}</span></div>
+                              <div style="padding-left:65px; font-size:7.2pt;">${katPenyedia ? formatTempohCaj(d.cajMajikanJenis, d.cajMajikanTempoh) : "sebulan/sehari/ minggu"}</div>
                             </td>
                           </tr>
                         </table>
