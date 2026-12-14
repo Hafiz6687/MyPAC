@@ -319,11 +319,22 @@
       cursor: pointer;
     }
 
+    .btn-sm-clone {
+      background-color: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .btn-sm-del {
       background-color: #ef4444;
       color: #fff;
       border: none;
-      padding: 6px 10px;
+      padding: 6px 8px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -456,7 +467,7 @@
     }
 
     /* =======================================================================
-       GAYA PREVIEW A4 & CETAKAN BORANG AC1-A (100% SELARAS PREVIEW & PRINT)
+       GAYA PREVIEW A4 & CETAKAN BORANG AC1-A (ARIAL, SAIZ FON RASMI)
        ======================================================================= */
     .preview-overlay {
       display: none;
@@ -498,11 +509,11 @@
       background: transparent;
       width: 210mm;
       color: #000000;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Arial;
     }
 
     .kertas-borang-aduan * {
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Arial;
       box-sizing: border-box;
     }
 
@@ -517,7 +528,7 @@
       color: #000000;
       box-sizing: border-box;
       position: relative;
-      padding: 10mm 12mm 9mm 13mm;
+      padding: 7.5mm 10mm 6.5mm 11mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -560,7 +571,7 @@
         height: 297mm !important;
         min-height: 297mm !important;
         max-height: 297mm !important;
-        padding: 10mm 12mm 9mm 13mm !important;
+        padding: 7.5mm 10mm 6.5mm 11mm !important;
         page-break-after: always !important;
         break-after: page !important;
         page-break-inside: avoid !important;
@@ -1002,66 +1013,88 @@ Portal rasmi : jtksm.mohr.gov.my
             </div>
           </div>
 
-          <!-- FUNGSI PENETAPAN KELUASAN SAMA (PUKAL) VS UKURAN BERBEZA -->
+          <!-- FUNGSI PENETAPAN KELUASAN PUKAL / KELOMPOK (BLOK & TINGKAT) VS MANUAL -->
           <div style="background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 14px; margin-bottom: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-              <strong style="font-size: 13px; color: #831843;">Kaedah Penetapan Keluasan & Fasiliti Ruang Tidur:</strong>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <strong style="font-size: 13px; color: #831843;">Kaedah Penetapan Keluasan & Fasiliti Ruang Tidur (Sokong Banyak Blok & Tingkat):</strong>
               <div class="radio-inline" style="min-height: auto;">
-                <label><input type="radio" name="modInputBilik" value="satu_satu" checked onchange="togolModInputBilik()" style="accent-color:#be185d;" /> Ukuran Berbeza</label>
-                <label><input type="radio" name="modInputBilik" value="pukal_sama" onchange="togolModInputBilik()" style="accent-color:#be185d;" /> Set Ukuran Sama (Contoh: 10 Bilik Sama Saiz)</label>
+                <label><input type="radio" name="modInputBilik" value="satu_satu" checked onchange="togolModInputBilik()" style="accent-color:#be185d;" /> Input Manual / Tambah Pukal</label>
+                <label><input type="radio" name="modInputBilik" value="pukal_sama" onchange="togolModInputBilik()" style="accent-color:#be185d;" /> Penjana Kelompok (Blok / Tingkat / Sama & Berbeza Saiz)</label>
               </div>
             </div>
 
-            <!-- Panel Set Ukuran Sama (Pukal) -->
-            <div id="panelInputPukal" style="display: none; background: #ffffff; border: 1px dashed #db2777; border-radius: 8px; padding: 12px;">
-              <div style="font-size: 12px; color: #475569; margin-bottom: 8px;">
-                Masukkan bilangan ruang/bilik beserta ukuran Panjang & Lebar yang sama. Sistem akan menjana semua baris secara automatik (jika melebihi 10 ruang, <strong>Lampiran 1</strong> akan dijana secara automatik):
+            <!-- Panel Penjana Kelompok (Blok & Tingkat) -->
+            <div id="panelInputPukal" style="display: none; background: #ffffff; border: 1px dashed #db2777; border-radius: 8px; padding: 12px; margin-top: 10px;">
+              <div style="font-size: 12px; color: #475569; margin-bottom: 10px; line-height: 1.4;">
+                <strong>Panduan Kes Banyak Blok / Tingkat:</strong> Isi maklumat di bawah untuk setiap kumpulan unit/bilik (contoh: <em>Blok 1, Tgkat. 1</em> = 5 unit). Klik <strong>"+ Tambah Kelompok ke Senarai"</strong> untuk menggabungkan beberapa blok/tingkat. Jika saiz bilik dalam kelompok tersebut <strong>berbeza-beza</strong>, biarkan Panjang &amp; Lebar kosong supaya nama bilik terjana dahulu dan anda hanya isi ukuran sahaja.
               </div>
-              <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end;">
+
+              <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 8px;">
                 <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Awalan Nama</label>
-                  <input type="text" id="pukalPrefix" class="form-control" style="padding:6px;" placeholder="Bilik" value="Bilik" />
+                  <label style="display:block; font-size:11px; font-weight:700; color:#831843;">Nama Blok (Jika ada)</label>
+                  <input type="text" id="pukalBlok" class="form-control" style="padding:6px;" placeholder="cth: Blok 1" />
                 </div>
                 <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Bil. Ruang</label>
-                  <input type="number" id="pukalBilRuang" class="form-control" style="padding:6px;" placeholder="10" value="10" min="1" max="200" />
+                  <label style="display:block; font-size:11px; font-weight:700; color:#831843;">Tingkat / Aras (Jika ada)</label>
+                  <input type="text" id="pukalTingkat" class="form-control" style="padding:6px;" placeholder="cth: Tgkat. 1" />
                 </div>
                 <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Panjang (m)</label>
-                  <input type="number" id="pukalPanjang" class="form-control" style="padding:6px;" placeholder="0.00" value="5.00" step="0.01" min="0" />
+                  <label style="display:block; font-size:11px; font-weight:700;">Awalan Unit/Bilik</label>
+                  <input type="text" id="pukalPrefix" class="form-control" style="padding:6px;" placeholder="Bilik / Unit" value="Unit" />
                 </div>
                 <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Lebar (m)</label>
-                  <input type="number" id="pukalLebar" class="form-control" style="padding:6px;" placeholder="0.00" value="4.00" step="0.01" min="0" />
+                  <label style="display:block; font-size:11px; font-weight:700;">Mula No.</label>
+                  <input type="number" id="pukalMulaNo" class="form-control" style="padding:6px;" value="1" min="1" />
                 </div>
                 <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Penghuni/Bilik</label>
-                  <input type="number" id="pukalPenghuni" class="form-control" style="padding:6px;" placeholder="0" value="2" min="0" />
-                </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Katil/Bilik</label>
-                  <input type="number" id="pukalKatil" class="form-control" style="padding:6px;" placeholder="0" value="3" min="0" />
-                </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Tilam/Bilik</label>
-                  <input type="number" id="pukalTilam" class="form-control" style="padding:6px;" placeholder="0" value="3" min="0" />
-                </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:700;">Almari/Bilik</label>
-                  <input type="number" id="pukalAlmari" class="form-control" style="padding:6px;" placeholder="0" value="3" min="0" />
+                  <label style="display:block; font-size:11px; font-weight:700;">Bil. Ruang / Unit <span class="req">*</span></label>
+                  <input type="number" id="pukalBilRuang" class="form-control" style="padding:6px;" placeholder="5" value="5" min="1" max="200" />
                 </div>
               </div>
-              <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn-primary" style="padding: 6px 14px; font-size: 12px;" onclick="janaBilikPukal()">Jana & Ganti Senarai Bilik</button>
+
+              <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end;">
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700;">Panjang (m) <span style="font-weight:400; color:#64748b;">(Kosong jika berbeza)</span></label>
+                  <input type="number" id="pukalPanjang" class="form-control" style="padding:6px;" placeholder="0.00" step="0.01" min="0" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700;">Lebar (m) <span style="font-weight:400; color:#64748b;">(Kosong jika berbeza)</span></label>
+                  <input type="number" id="pukalLebar" class="form-control" style="padding:6px;" placeholder="0.00" step="0.01" min="0" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700;">Penghuni/Unit</label>
+                  <input type="number" id="pukalPenghuni" class="form-control" style="padding:6px;" placeholder="0" value="0" min="0" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700;">Katil/Unit</label>
+                  <input type="number" id="pukalKatil" class="form-control" style="padding:6px;" placeholder="0" value="0" min="0" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700;">Tilam/Unit</label>
+                  <input type="number" id="pukalTilam" class="form-control" style="padding:6px;" placeholder="0" value="0" min="0" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700;">Almari/Unit</label>
+                  <input type="number" id="pukalAlmari" class="form-control" style="padding:6px;" placeholder="0" value="0" min="0" />
+                </div>
+              </div>
+
+              <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-cancel" style="padding: 6px 12px; font-size: 12px;" onclick="janaBilikPukal(false)">Ganti Semua Senarai</button>
+                <button type="button" class="btn-primary" style="padding: 6px 14px; font-size: 12px;" onclick="janaBilikPukal(true)">+ Tambah Kelompok ke Senarai</button>
               </div>
             </div>
           </div>
 
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
             <span style="font-size: 12.5px; color: #475569;">
               * Formula: <strong id="labelFormulaAktif">Luas Bilik ÷ 3.6 m² | 1 Tandas : 6 Pekerja (Bukan Dormitori)</strong> | Bilik > 10 akan menjana <strong>Lampiran 1</strong>.
             </span>
-            <button type="button" class="btn-primary" style="padding: 5px 12px; font-size: 12px;" onclick="tambahBarisBilik()">+ Tambah Ruang Tidur</button>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input type="number" id="bilTambahBaris" class="form-control" style="width: 64px; padding: 4px 6px; text-align: center; font-weight: 700; font-size: 12.5px;" value="1" min="1" max="100" title="Bilangan baris untuk ditambah serentak" />
+              <button type="button" class="btn-primary" style="padding: 5px 12px; font-size: 12px;" onclick="tambahBarisBilik()">+ Tambah Ruang Tidur</button>
+              <button type="button" class="btn-sm-del" style="padding: 5px 10px; font-size: 12px;" onclick="kosongkanSemuaBilik()" title="Kosongkan semua baris jadual">🗑️ Kosongkan Semua</button>
+            </div>
           </div>
 
           <div style="overflow-x: auto;">
@@ -1071,17 +1104,17 @@ Portal rasmi : jtksm.mohr.gov.my
                   <th style="width: 42px; text-align: center;">Bil</th>
                   <th style="text-align: center;">
                     <div>Ruang Tidur</div>
-                    <div style="font-size: 10.5px; font-weight: 400; color: #64748b; margin-top: 2px;">(cth: Bilik 1 Tgkat. 1)</div>
+                    <div style="font-size: 10.5px; font-weight: 400; color: #64748b; margin-top: 2px;">(B=Blok, T=Tingkat, U=Unit)</div>
                   </th>
-                  <th style="width: 92px; text-align: center;">Panjang (m)</th>
-                  <th style="width: 92px; text-align: center;">Lebar (m)</th>
-                  <th style="width: 108px; text-align: center;">Saiz Keluasan (m²)</th>
-                  <th style="width: 118px; text-align: center;">Bil. Pekerja Boleh Ditempatkan</th>
-                  <th style="width: 98px; text-align: center;">Bil. Penghuni Sebenar</th>
-                  <th style="width: 74px; text-align: center;">Katil</th>
-                  <th style="width: 74px; text-align: center;">Tilam</th>
-                  <th style="width: 88px; text-align: center;">Almari Berkunci</th>
-                  <th style="width: 50px; text-align: center;">Hapus</th>
+                  <th style="width: 90px; text-align: center;">Panjang (m)</th>
+                  <th style="width: 90px; text-align: center;">Lebar (m)</th>
+                  <th style="width: 105px; text-align: center;">Saiz Keluasan (m²)</th>
+                  <th style="width: 112px; text-align: center;">Bil. Pekerja Boleh Ditempatkan</th>
+                  <th style="width: 94px; text-align: center;">Bil. Penghuni Sebenar</th>
+                  <th style="width: 70px; text-align: center;">Katil</th>
+                  <th style="width: 70px; text-align: center;">Tilam</th>
+                  <th style="width: 84px; text-align: center;">Almari Berkunci</th>
+                  <th style="width: 76px; text-align: center;">Tindakan</th>
                 </tr>
               </thead>
               <tbody id="tbodyBilikTidur"></tbody>
@@ -1528,28 +1561,53 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     // =========================================================================
-    // KAWALAN RUANG TIDUR / BILIK TIDUR (PANJANG & LEBAR AUTO-CALCULATE)
+    // KAWALAN RUANG TIDUR / BILIK TIDUR (BLOK, TINGKAT, PUKAL & DUPLIKAT)
     // =========================================================================
     function togolModInputBilik() {
       const mod = document.querySelector('input[name="modInputBilik"]:checked')?.value;
       document.getElementById("panelInputPukal").style.display = mod === "pukal_sama" ? "block" : "none";
     }
 
-    function janaBilikPukal() {
-      const prefix = document.getElementById("pukalPrefix").value.trim() || "Bilik";
+    function janaBilikPukal(modTambah = true) {
+      const blok = document.getElementById("pukalBlok")?.value.trim() || "";
+      const tingkat = document.getElementById("pukalTingkat")?.value.trim() || "";
+      const prefix = document.getElementById("pukalPrefix").value.trim() || "Unit";
+      const mulaNo = Math.max(1, parseInt(document.getElementById("pukalMulaNo")?.value, 10) || 1);
       const bil = Math.max(1, parseInt(document.getElementById("pukalBilRuang").value, 10) || 1);
-      const panjang = parseFloat(document.getElementById("pukalPanjang").value) || 0;
-      const lebar = parseFloat(document.getElementById("pukalLebar").value) || 0;
-      const saiz = parseFloat((panjang * lebar).toFixed(2));
+
+      const panjangStr = document.getElementById("pukalPanjang").value;
+      const lebarStr = document.getElementById("pukalLebar").value;
+      const panjang = parseFloat(panjangStr) || 0;
+      const lebar = parseFloat(lebarStr) || 0;
+      const saiz = panjang > 0 && lebar > 0 ? parseFloat((panjang * lebar).toFixed(2)) : 0;
+
       const penghuni = parseInt(document.getElementById("pukalPenghuni").value, 10) || 0;
       const katil = parseInt(document.getElementById("pukalKatil").value, 10) || 0;
       const tilam = parseInt(document.getElementById("pukalTilam").value, 10) || 0;
       const almari = parseInt(document.getElementById("pukalAlmari").value, 10) || 0;
 
-      senaraiBilikTidur = [];
-      for (let i = 1; i <= bil; i++) {
+      if (!modTambah) {
+        senaraiBilikTidur = [];
+      }
+
+      // Format ringkas B=Blok, T=Tingkat, U=Unit (cth: Blok 1, Tingkat 1, Unit 1 -> B1 T1 U1)
+      const ringkasKod = (huruf, val) => {
+        const v = (val || "").trim();
+        if (!v) return "";
+        const bersih = v.replace(/^(blok|block|b|tingkat|tgkat\.?|tkt\.?|aras|level|t|unit|bilik|u)\s*/i, "").trim();
+        return `${huruf}${bersih || v}`;
+      };
+
+      const kodBlok = ringkasKod("B", blok);
+      const kodTingkat = ringkasKod("T", tingkat);
+      const hurufUnit = prefix.trim().toLowerCase().startsWith("bilik") ? "B" : "U";
+
+      for (let i = 0; i < bil; i++) {
+        const noSemasa = mulaNo + i;
+        const kodUnit = `${hurufUnit}${noSemasa}`;
+        const namaPenuh = [kodBlok, kodTingkat, kodUnit].filter(Boolean).join(" ");
         senaraiBilikTidur.push({
-          nama: `${prefix} ${i}`,
+          nama: namaPenuh,
           panjang: panjang > 0 ? panjang : "",
           lebar: lebar > 0 ? lebar : "",
           saiz,
@@ -1564,18 +1622,39 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     function tambahBarisBilik() {
-      senaraiBilikTidur.push({
-        nama: "",
-        panjang: "",
-        lebar: "",
-        saiz: 0,
-        penghuni: 0,
-        katil: 0,
-        tilam: 0,
-        almari: 0
-      });
+      const bilTambah = Math.max(1, Math.min(100, parseInt(document.getElementById("bilTambahBaris")?.value, 10) || 1));
+      for (let i = 0; i < bilTambah; i++) {
+        senaraiBilikTidur.push({
+          nama: "",
+          panjang: "",
+          lebar: "",
+          saiz: 0,
+          penghuni: 0,
+          katil: 0,
+          tilam: 0,
+          almari: 0
+        });
+      }
       renderJadualBilikTidur();
       kemaskiniKiraanKapasitiDanJustifikasi(true);
+    }
+
+    function duplikatBarisBilik(idx) {
+      const asal = senaraiBilikTidur[idx];
+      if (!asal) return;
+      const salinan = JSON.parse(JSON.stringify(asal));
+      senaraiBilikTidur.splice(idx + 1, 0, salinan);
+      renderJadualBilikTidur();
+      kemaskiniKiraanKapasitiDanJustifikasi(true);
+    }
+
+    function kosongkanSemuaBilik() {
+      if (senaraiBilikTidur.length === 0) return;
+      if (confirm("Adakah anda pasti ingin mengosongkan semua senarai ruang tidur?")) {
+        senaraiBilikTidur = [];
+        renderJadualBilikTidur();
+        kemaskiniKiraanKapasitiDanJustifikasi(true);
+      }
     }
 
     function kiraLayakPerBilik(saiz) {
@@ -1588,7 +1667,7 @@ Portal rasmi : jtksm.mohr.gov.my
     function renderJadualBilikTidur() {
       const tbody = document.getElementById("tbodyBilikTidur");
       if (senaraiBilikTidur.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" class="empty-row">Tiada ruang tidur direkodkan. Klik "+ Tambah Ruang Tidur" atau guna mod Set Ukuran Sama.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="empty-row">Tiada ruang tidur direkodkan. Masukkan bilangan baris & klik "+ Tambah Ruang Tidur" atau guna Penjana Kelompok.</td></tr>';
         kemaskiniJumlahJadualBilik();
         return;
       }
@@ -1599,7 +1678,7 @@ Portal rasmi : jtksm.mohr.gov.my
           return `
             <tr>
               <td style="text-align:center; font-weight:700;">${i + 1}</td>
-              <td><input type="text" class="form-control" style="padding:5px 7px; text-align:center;" placeholder="cth: Bilik 1 Tgkat. 1" value="${b.nama}" oninput="senaraiBilikTidur[${i}].nama=this.value" /></td>
+              <td><input type="text" class="form-control" style="padding:5px 7px; text-align:center;" placeholder="cth: B1 T1 U1" value="${b.nama}" oninput="senaraiBilikTidur[${i}].nama=this.value" /></td>
               <td><input type="number" step="0.01" min="0" class="form-control" style="padding:5px 6px; text-align:center;" placeholder="Panjang" value="${b.panjang ?? ""}" oninput="kemaskiniDimensiBilik(${i}, 'panjang', this.value)" /></td>
               <td><input type="number" step="0.01" min="0" class="form-control" style="padding:5px 6px; text-align:center;" placeholder="Lebar" value="${b.lebar ?? ""}" oninput="kemaskiniDimensiBilik(${i}, 'lebar', this.value)" /></td>
               <td><input type="number" id="saizBilik_${i}" step="0.01" min="0" class="form-control" style="padding:5px 6px; text-align:center; font-weight:700;" placeholder="0.00" value="${b.saiz}" oninput="senaraiBilikTidur[${i}].saiz=parseFloat(this.value)||0; kemaskiniBarisBilik(${i});" /></td>
@@ -1608,7 +1687,10 @@ Portal rasmi : jtksm.mohr.gov.my
               <td><input type="number" min="0" class="form-control" style="padding:5px 6px; text-align:center;" placeholder="0" value="${b.katil}" oninput="senaraiBilikTidur[${i}].katil=parseInt(this.value,10)||0; kemaskiniKiraanKapasitiDanJustifikasi(true);" /></td>
               <td><input type="number" min="0" class="form-control" style="padding:5px 6px; text-align:center;" placeholder="0" value="${b.tilam}" oninput="senaraiBilikTidur[${i}].tilam=parseInt(this.value,10)||0; kemaskiniKiraanKapasitiDanJustifikasi(true);" /></td>
               <td><input type="number" min="0" class="form-control" style="padding:5px 6px; text-align:center;" placeholder="0" value="${b.almari}" oninput="senaraiBilikTidur[${i}].almari=parseInt(this.value,10)||0; kemaskiniKiraanKapasitiDanJustifikasi(true);" /></td>
-              <td style="text-align:center;"><button type="button" class="btn-sm-del" onclick="senaraiBilikTidur.splice(${i},1); renderJadualBilikTidur(); kemaskiniKiraanKapasitiDanJustifikasi(true);">🗑️</button></td>
+              <td style="text-align:center; white-space:nowrap;">
+                <button type="button" class="btn-sm-clone" onclick="duplikatBarisBilik(${i})" title="Salin / Duplikat baris ini" style="margin-right:2px;">📋</button>
+                <button type="button" class="btn-sm-del" onclick="senaraiBilikTidur.splice(${i},1); renderJadualBilikTidur(); kemaskiniKiraanKapasitiDanJustifikasi(true);" title="Padam baris ini">🗑️</button>
+              </td>
             </tr>
           `;
         })
@@ -1801,9 +1883,10 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     function kotakTick(isChecked) {
-      return `<span style="display:inline-block; width:19px; height:15px; border:1px solid #000000; text-align:center; line-height:14px; font-weight:bold; font-size:9.5pt; vertical-align:middle; background:#ffffff;">${isChecked ? "√" : "&nbsp;"}</span>`;
+      return `<span style="display:inline-block; width:19px; height:16px; border:1px solid #000000; text-align:center; line-height:15px; font-weight:bold; font-size:10pt; vertical-align:middle; background:#ffffff;">${isChecked ? "√" : "&nbsp;"}</span>`;
     }
 
+    // Kotak Digit Tarikh Seragam (Menyentuh Penuh Atas & Bawah Kotak Keliling)
     function kotakDigitTarikhHTML(iso) {
       let d = "  ", m = "  ", y = "    ";
       if (iso && iso.includes("-")) {
@@ -1812,18 +1895,28 @@ Portal rasmi : jtksm.mohr.gov.my
         m = parts[1].padEnd(2, " ");
         d = parts[2].padEnd(2, " ");
       }
-      const tdS = "border:1px solid #000; width:16px; height:16px; text-align:center; font-size:8pt; padding:0;";
+      const tdBase = "width:12.5%; height:22px; text-align:center; font-size:10pt; padding:1px 0; border-top:1px solid #000; vertical-align:middle;";
       return `
-        <table style="width:100%; border-collapse:collapse; text-align:center; font-size:7pt;">
+        <table style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; text-align:center; font-size:10pt; margin:0;">
+          <colgroup>
+            <col style="width:12.5%;" /><col style="width:12.5%;" />
+            <col style="width:12.5%;" /><col style="width:12.5%;" />
+            <col style="width:12.5%;" /><col style="width:12.5%;" /><col style="width:12.5%;" /><col style="width:12.5%;" />
+          </colgroup>
           <tr>
-            <td colspan="2" style="border:1px solid #000; padding:1px;">Hari</td>
-            <td colspan="2" style="border:1px solid #000; padding:1px;">Bulan</td>
-            <td colspan="4" style="border:1px solid #000; padding:1px;">Tahun</td>
+            <td colspan="2" style="padding:2px 1px; font-size:8pt; border-right:1px solid #000; vertical-align:middle;">Hari</td>
+            <td colspan="2" style="padding:2px 1px; font-size:8pt; border-right:1px solid #000; vertical-align:middle;">Bulan</td>
+            <td colspan="4" style="padding:2px 1px; font-size:8pt; vertical-align:middle;">Tahun</td>
           </tr>
           <tr>
-            <td style="${tdS}">${d[0]}</td><td style="${tdS}">${d[1]}</td>
-            <td style="${tdS}">${m[0]}</td><td style="${tdS}">${m[1]}</td>
-            <td style="${tdS}">${y[0]}</td><td style="${tdS}">${y[1]}</td><td style="${tdS}">${y[2]}</td><td style="${tdS}">${y[3]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${d[0]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${d[1]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${m[0]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${m[1]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${y[0]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${y[1]}</td>
+            <td style="${tdBase} border-right:1px solid #000;">${y[2]}</td>
+            <td style="${tdBase}">${y[3]}</td>
           </tr>
         </table>
       `;
@@ -2025,7 +2118,7 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     // =========================================================================
-    // PENJANAAN DOKUMEN CETAKAN A4 (100% SELARAS ATTACHMENT 1, 3, 5, 7)
+    // PENJANAAN DOKUMEN CETAKAN A4
     // =========================================================================
     function janaPreviewAc1a() {
       const d = kumpulDataAc1a();
@@ -2053,11 +2146,11 @@ Portal rasmi : jtksm.mohr.gov.my
       const totalPages = melimpahLampiran1 ? 5 : 4;
 
       const headerAc1a = `
-        <div style="text-align:right; font-weight:bold; font-style:italic; font-size:9.5pt; color:#64748b; margin-bottom:2px;">AC1-A</div>
+        <div style="text-align:right; font-weight:bold; font-style:italic; font-size:8.5pt; color:#64748b; margin-bottom:2px;">AC1-A</div>
       `;
 
       // =======================================================================
-      // MUKA SURAT 1 (100% SEPERTI ATTACHMENT 1)
+      // MUKA SURAT 1
       // =======================================================================
       const katPenyedia = d.kategoriPemohon === "Penyedia Penginapan Berpusat";
       const wakilRows = [];
@@ -2066,208 +2159,252 @@ Portal rasmi : jtksm.mohr.gov.my
         const w = d.wakilList[i];
         wakilRows.push(`
           <tr>
-            <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${w && w.nama ? i + 1 : "&nbsp;"}</td>
-            <td style="border:1px solid #000; padding:4px 6px;">${w?.nama || "&nbsp;"}</td>
-            <td style="border:1px solid #000; padding:4px 6px;">${w?.jawatan || "&nbsp;"}</td>
+            <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${w && w.nama ? i + 1 : "&nbsp;"}</td>
+            <td style="border:1px solid #000; padding:5px; font-size:10pt;">${w?.nama || "&nbsp;"}</td>
+            <td style="border:1px solid #000; padding:5px; font-size:10pt;">${w?.jawatan || "&nbsp;"}</td>
           </tr>
         `);
       }
 
       const ms1HTML = `
-        <div class="helaian-a4-berasingan" style="font-size: 9pt; line-height: 1.3;">
+        <div class="helaian-a4-berasingan" style="font-size: 10pt; line-height: 1.22;">
           <div>
             ${headerAc1a}
-            <div style="text-align:center; margin-bottom:8px;">
-              <img src="jata-negara1.jpg" onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/Hafiz6687/MyAduan_New/main/jata-negara1.jpg';" style="width:68px; height:auto; margin-bottom:3px;" />
-              <div style="font-size:9.5pt; font-weight:bold;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
-              <div style="font-size:7.5pt; font-weight:bold; margin-top:2px;">BORANG PEMERIKSAAN PERMOHONAN PERAKUAN PENGINAPAN DI BAWAH BAHAGIAN IIIA</div>
-              <div style="font-size:7.5pt; font-weight:bold;">AKTA STANDARD MINIMUM PERUMAHAN, PENGINAPAN DAN KEMUDAHAN PEKERJA 1990 [ AKTA 446]</div>
+            <div style="text-align:center; margin-bottom:6px;">
+              <img src="jata-negara1.jpg" onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/Hafiz6687/MyAduan_New/main/jata-negara1.jpg';" style="width:80px; height:auto; margin-bottom:2px;" />
+              <div style="font-size:12pt; font-weight:bold;">JABATAN TENAGA KERJA SEMENANJUNG MALAYSIA</div>
+              <div style="font-size:10pt; font-weight:bold; margin-top:2px;">BORANG PEMERIKSAAN PERMOHONAN PERAKUAN PENGINAPAN DI BAWAH BAHAGIAN IIIA</div>
+              <div style="font-size:10pt; font-weight:bold;">AKTA STANDARD MINIMUM PERUMAHAN, PENGINAPAN DAN KEMUDAHAN PEKERJA 1990 [ AKTA 446]</div>
             </div>
 
             <!-- JADUAL UNTUK KEGUNAAN PEJABAT -->
-            <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:8.5pt;">
+            <table style="width:100%; border-collapse:collapse; margin-bottom:18px; font-size:10pt; table-layout:fixed;">
+              <colgroup>
+                <col style="width:23%;" />
+                <col style="width:26%;" />
+                <col style="width:25%;" />
+                <col style="width:26%;" />
+              </colgroup>
               <tr>
-                <td colspan="4" style="border:1.2px solid #000; background:#d9d9d9; font-weight:bold; text-align:center; padding:4px;">UNTUK KEGUNAAN PEJABAT</td>
+                <td colspan="4" style="border:1px solid #000; background:#d9d9d9; font-weight:bold; text-align:center; padding:4px; font-size:12pt;">UNTUK KEGUNAAN PEJABAT</td>
               </tr>
               <tr>
-                <td style="border:1px solid #000; padding:4px 6px; width:22%;">Tarikh Terima Permohonan</td>
-                <td style="border:1px solid #000; padding:0; width:25%;">${kotakDigitTarikhHTML(d.tarikhTerimaIso)}</td>
-                <td style="border:1px solid #000; padding:4px 6px; width:25%;">No. Permohonan <em>(PAC)</em></td>
-                <td style="border:1px solid #000; padding:4px 6px; width:28%;">${d.noPermohonan}</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">Tarikh Terima Permohonan</td>
+                <td style="border:1px solid #000; padding:0; height:1px;">${kotakDigitTarikhHTML(d.tarikhTerimaIso)}</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">No. Permohonan <em>(PAC)</em></td>
+                <td style="border:1px solid #000; padding:4px 5px; word-break:break-word; font-size:9pt;">${d.noPermohonan}</td>
               </tr>
               <tr>
-                <td style="border:1px solid #000; padding:4px 6px;">Tarikh Dokumen Lengkap</td>
-                <td style="border:1px solid #000; padding:0;">${kotakDigitTarikhHTML(d.tarikhLengkapIso)}</td>
-                <td style="border:1px solid #000; padding:4px 6px;">Tarikh Pemeriksaan</td>
-                <td style="border:1px solid #000; padding:4px 6px;">${formatTarikhSlash(d.tarikhPemeriksaanIso)}</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">Tarikh Dokumen Lengkap</td>
+                <td style="border:1px solid #000; padding:0; height:1px;">${kotakDigitTarikhHTML(d.tarikhLengkapIso)}</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">Tarikh Pemeriksaan</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">${formatTarikhSlash(d.tarikhPemeriksaanIso)}</td>
               </tr>
               <tr>
-                <td style="border:1px solid #000; padding:4px 6px;">Kategori Pemohon</td>
-                <td style="border:1px solid #000; padding:4px 6px; font-size:7.8pt;">
-                  ${katPenyedia ? "Penyedia Penginapan Berpusat &nbsp;&nbsp; /" : "Majikan &nbsp;&nbsp; /"}
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">Kategori Pemohon</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:8.5pt;">
+                  ${katPenyedia ? "Penyedia Penginapan Berpusat" : "Majikan"}
                 </td>
-                <td style="border:1px solid #000; padding:4px 6px;">Nama Pegawai Pemeriksa</td>
-                <td style="border:1px solid #000; padding:4px 6px;">${namaPegawai}</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">Nama Pegawai Pemeriksa</td>
+                <td style="border:1px solid #000; padding:4px 5px; font-size:10pt;">${namaPegawai}</td>
               </tr>
             </table>
 
-            <!-- KANDUNGAN UTAMA MS 1 DENGAN KOLUM CATATAN KANAN PENUH -->
-            <table style="width:100%; border-collapse:collapse;">
+            <!-- KANDUNGAN UTAMA MS 1 -->
+            <table style="width:100%; border-collapse:collapse; font-size:10pt; table-layout:fixed;">
+              <colgroup>
+                <col style="width:74%;" />
+                <col style="width:26%;" />
+              </colgroup>
               <tr>
-                <td style="width:74%; vertical-align:top; padding-right:12px;">
-                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:10px; font-size:9pt;">
+                <td style="vertical-align:top; padding-right:10px;">
+                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:4px 6px; margin-bottom:8px; font-size:12pt;">
                     BAHAGIAN A: MAKLUMAT MAJIKAN/PENYEDIA PENGINAPAN
                   </div>
 
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:8px;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:6px;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">a)</td>
                       <td>
                         Nama &amp; Alamat Majikan/Syarikat :<br/>
-                        <div style="border-bottom:1px solid #000; padding:3px 2px 2px 6px;">${d.namaSyarikat}</div>
-                        <div style="border-bottom:1px solid #000; padding:3px 2px 2px 6px;">${d.alamatSyarikat}</div>
-                        <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:8.5pt;">
+                        <div style="border-bottom:1px solid #000; padding:3px 2px 2px 4px;">${d.namaSyarikat}</div>
+                        <div style="border-bottom:1px solid #000; padding:4px 2px 2px 4px;">${d.alamatSyarikat}</div>
+                        <table style="width:100%; border-collapse:collapse; margin-top:5px; font-size:10pt;">
                           <tr>
-                            <td style="width:55px; padding:2px 0;">Poskod</td>
-                            <td style="width:115px; border-bottom:1px solid #000; padding:2px 4px;">: ${d.poskodSyarikat}</td>
-                            <td style="width:24px;"></td>
-                            <td style="width:55px; padding:2px 0;">Daerah</td>
-                            <td style="border-bottom:1px solid #000; padding:2px 4px;">: ${d.daerahSyarikat}</td>
+                            <td style="width:58px; padding:3px 0;">Poskod</td>
+                            <td style="width:105px; border-bottom:1px solid #000; padding:3px 4px;">: ${d.poskodSyarikat}</td>
+                            <td style="width:14px;"></td>
+                            <td style="width:58px; padding:3px 0;">Daerah</td>
+                            <td style="border-bottom:1px solid #000; padding:3px 4px;">: ${d.daerahSyarikat}</td>
                           </tr>
                           <tr>
-                            <td style="padding:3px 0;">Negeri</td>
-                            <td style="border-bottom:1px solid #000; padding:3px 4px;">: ${d.negeriSyarikat}</td>
+                            <td style="padding:5px 0 3px 0;">Negeri</td>
+                            <td style="border-bottom:1px solid #000; padding:5px 4px 3px 4px;">: ${d.negeriSyarikat}</td>
                             <td></td>
-                            <td style="padding:3px 0;">Bandar</td>
-                            <td style="border-bottom:1px solid #000; padding:3px 4px;">: ${d.bandarSyarikat}</td>
+                            <td style="padding:5px 0 3px 0;">Bandar</td>
+                            <td style="border-bottom:1px solid #000; padding:5px 4px 3px 4px;">: ${d.bandarSyarikat}</td>
                           </tr>
                         </table>
                       </td>
                     </tr>
                   </table>
 
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:8px;">
+                  <!-- BARIS b)/c), d)/e), h)/i), j), k) -->
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:6px;">
                     <tr>
-                      <td style="width:24px; padding:2px 0;">b)</td>
-                      <td style="width:82px; padding:2px 0;">No. Tel (Pej)</td>
-                      <td style="width:115px; border-bottom:1px solid #000; padding:2px 4px;">: ${d.telPej}</td>
-                      <td style="width:24px; padding:2px 0 2px 12px;">c)</td>
-                      <td style="width:45px; padding:2px 0;">E-mel</td>
-                      <td style="border-bottom:1px solid #000; padding:2px 4px; font-size:7.5pt;">: ${d.emelSyarikat}</td>
+                      <td style="width:24px; padding:4px 0;">b)</td>
+                      <td style="width:92px; padding:4px 0;">No. Tel (Pej)</td>
+                      <td style="width:105px; border-bottom:1px solid #000; padding:4px 4px;">: ${d.telPej}</td>
+                      <td style="width:24px; padding:4px 0 4px 8px;">c)</td>
+                      <td style="width:48px; padding:4px 0;">Faks</td>
+                      <td style="border-bottom:1px solid #000; padding:4px 4px;">: </td>
                     </tr>
                     <tr>
-                      <td style="padding:2px 0;">d)</td>
-                      <td style="padding:2px 0;">No. Tel Bimbit</td>
-                      <td style="border-bottom:1px solid #000; padding:2px 4px;">: ${d.telBimbit}</td>
-                      <td style="padding:2px 0 2px 12px;">e)</td>
-                      <td></td>
-                      <td></td>
+                      <td style="padding:5px 0 4px 0;">d)</td>
+                      <td style="padding:5px 0 4px 0;">No. Tel Bimbit</td>
+                      <td style="border-bottom:1px solid #000; padding:5px 4px 4px 4px;">: ${d.telBimbit}</td>
+                      <td style="padding:5px 0 4px 8px;">e)</td>
+                      <td style="padding:5px 0 4px 0;">Emel</td>
+                      <td style="border-bottom:1px solid #000; padding:5px 4px 4px 4px; font-size:8.5pt;">: ${d.emelSyarikat}</td>
                     </tr>
                     <tr>
-                      <td style="vertical-align:top; padding:3px 0;">h)</td>
-                      <td style="vertical-align:top; padding:3px 0;">No. SSM</td>
-                      <td style="border-bottom:1px solid #000; vertical-align:top; padding:3px 4px;">: ${d.noSsm}</td>
-                      <td style="padding:3px 0 3px 12px; vertical-align:top;">i)</td>
-                      <td style="vertical-align:top; padding:3px 0;">Syer</td>
-                      <td style="font-size:7.8pt; padding:2px 0;">
-                        <div style="border-bottom:1px solid #000; padding:1px 2px;">: Tempatan &nbsp;&nbsp;&nbsp; : &nbsp; ${d.syerTempatan}</div>
-                        <div style="border-bottom:1px solid #000; padding:1px 2px;">: Asing &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : &nbsp; ${d.syerAsing}</div>
+                      <td colspan="6" style="padding:3px 0; vertical-align:top;">
+                        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:10pt;">
+                          <colgroup>
+                            <col style="width:50%;" />
+                            <col style="width:50%;" />
+                          </colgroup>
+                          <tr>
+                            <!-- GABUNGAN CARD 1 & 2: h) No. SSM -->
+                            <td style="vertical-align:top; padding-right:10px;">
+                              <table style="width:100%; border-collapse:collapse; font-size:10pt;">
+                                <tr>
+                                  <td style="width:24px; padding:2px 0; vertical-align:top;">h)</td>
+                                  <td style="width:65px; padding:2px 0; vertical-align:top;">No. SSM</td>
+                                  <td style="border-bottom:1px solid #000; padding:2px 4px; vertical-align:top;">: ${d.noSsm}</td>
+                                </tr>
+                              </table>
+                            </td>
+                            <!-- GABUNGAN CARD 3 & 4: i) Syer -->
+                            <td style="vertical-align:top; padding-left:4px;">
+                              <table style="width:100%; border-collapse:collapse; font-size:10pt;">
+                                <tr>
+                                  <td style="width:22px; padding:2px 0; vertical-align:top;">i)</td>
+                                  <td style="width:42px; padding:2px 0; vertical-align:top;">Syer</td>
+                                  <td style="font-size:8.5pt; padding:0; vertical-align:top;">
+                                    <div style="border-bottom:1px solid #000; padding:2px;">: Tempatan : ${d.syerTempatan}</div>
+                                    <div style="border-bottom:1px solid #000; padding:4px 2px 2px 2px;">: Asing : ${d.syerAsing}</div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
                       </td>
                     </tr>
                     <tr>
                       <td style="padding-top:6px;">j)</td>
-                      <td colspan="2" style="padding-top:6px;">Jenis Perusahaan &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</td>
-                      <td colspan="3" style="border-bottom:1px solid #000; padding-top:6px;">${d.jenisPerusahaan}</td>
+                      <td colspan="5" style="padding-top:6px;">
+                        <span>Jenis Perusahaan : </span><span style="display:inline-block; border-bottom:1px solid #000; min-width:210px; padding:0 4px;">${d.jenisPerusahaan}</span>
+                      </td>
                     </tr>
                     <tr>
                       <td style="padding-top:6px;">k)</td>
-                      <td colspan="5" style="padding-top:6px;">Wakil Yang Ditemuduga &nbsp; :</td>
+                      <td colspan="5" style="padding-top:6px;">Wakil Yang Ditemuduga :</td>
                     </tr>
                   </table>
 
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:14px;">
+                  <!-- JADUAL k) WAKIL YANG DITEMUDUGA -->
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:20px;">
                     <tr>
-                      <th style="border:1px solid #000; padding:4px; width:36px; text-align:left;">Bil</th>
-                      <th style="border:1px solid #000; padding:4px; text-align:left;">Nama</th>
-                      <th style="border:1px solid #000; padding:4px; width:38%; text-align:left;">Jawatan</th>
+                      <th style="border:1px solid #000; padding:4px 5px; width:36px; text-align:left; font-size:10pt;">Bil</th>
+                      <th style="border:1px solid #000; padding:4px 5px; text-align:left; font-size:10pt;">Nama</th>
+                      <th style="border:1px solid #000; padding:4px 5px; width:38%; text-align:left; font-size:10pt;">Jawatan</th>
                     </tr>
                     ${wakilRows.join("")}
                   </table>
 
-                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:10px; font-size:9pt;">
+                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:4px 6px; margin-bottom:8px; font-size:12pt;">
                     BAHAGIAN B: MAKLUMAT PENGINAPAN
                   </div>
 
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">a)</td>
                       <td>
                         Alamat lokasi penginapan :<br/>
-                        <div style="border-bottom:1px solid #000; padding:3px 2px 2px 6px;">${d.alamatPenginapan}</div>
-                        <div style="border-bottom:1px solid #000; padding:3px 2px 2px 6px; min-height:18px;">&nbsp;</div>
-                        <table style="width:100%; border-collapse:collapse; margin-top:8px; font-size:8.5pt;">
+                        <div style="border-bottom:1px solid #000; padding:3px 2px 2px 4px;">${d.alamatPenginapan}</div>
+                        <div style="border-bottom:1px solid #000; padding:4px 2px 2px 4px; min-height:18px;">&nbsp;</div>
+                        <table style="width:100%; border-collapse:collapse; margin-top:5px; font-size:10pt;">
                           <tr>
-                            <td style="width:55px; padding:2px 0;">Poskod</td>
-                            <td style="width:115px; border-bottom:1px solid #000; padding:2px 6px;">${d.poskodPenginapan}</td>
-                            <td style="width:24px;"></td>
-                            <td style="width:55px; padding:2px 0;">Daerah</td>
-                            <td style="border-bottom:1px solid #000; padding:2px 4px;">: ${d.daerahPenginapan}</td>
+                            <td style="width:58px; padding:3px 0;">Poskod</td>
+                            <td style="width:105px; border-bottom:1px solid #000; padding:3px 4px;">${d.poskodPenginapan}</td>
+                            <td style="width:14px;"></td>
+                            <td style="width:58px; padding:3px 0;">Daerah</td>
+                            <td style="border-bottom:1px solid #000; padding:3px 4px;">: ${d.daerahPenginapan}</td>
                           </tr>
                           <tr>
-                            <td style="padding:3px 0;">Negeri</td>
-                            <td style="border-bottom:1px solid #000; padding:3px 6px;">${d.negeriPenginapan}</td>
+                            <td style="padding:5px 0 3px 0;">Negeri</td>
+                            <td style="border-bottom:1px solid #000; padding:5px 4px 3px 4px;">${d.negeriPenginapan}</td>
                             <td></td>
-                            <td style="padding:3px 0;">Bandar</td>
-                            <td style="border-bottom:1px solid #000; padding:3px 4px;">: ${d.bandarPenginapan}</td>
+                            <td style="padding:5px 0 3px 0;">Bandar</td>
+                            <td style="border-bottom:1px solid #000; padding:5px 4px 3px 4px;">: ${d.bandarPenginapan}</td>
                           </tr>
                         </table>
                       </td>
                     </tr>
                     <tr>
-                      <td style="padding-top:12px; vertical-align:top;">b)</td>
-                      <td style="padding-top:12px;">
+                      <td style="padding-top:8px; vertical-align:top;">b)</td>
+                      <td style="padding-top:8px;">
                         Kelas bangunan yang digunakan
-                        <div style="margin-top:10px; padding-left:14px;">
+                        <div style="margin-top:6px; padding-left:6px; font-size:10pt;">
                           ${kotakTick(isDorm)} &nbsp; Berbentuk Dormitori
-                          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                           ${kotakTick(!isDorm)} &nbsp; Bukan Berbentuk Dormitori
                         </div>
                       </td>
                     </tr>
                   </table>
                 </td>
-                <!-- KOLUM KANAN MS 1: KOTAK PENUH TERTUTUP -->
-                <td style="width:26%; vertical-align:top;">
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+                <!-- KOLUM KANAN MS 1 -->
+                <td style="vertical-align:top;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
-                      <td style="border:1px solid #000; text-align:center; padding:4px 6px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksa</td>
+                      <td style="border:1px solid #000; text-align:center; padding:4px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksa</td>
                     </tr>
                     <tr>
-                      <td style="border:1px solid #000; height:625px; vertical-align:top; padding:6px;">&nbsp;</td>
+                      <td style="border:1px solid #000; height:640px; vertical-align:top; padding:6px;">&nbsp;</td>
                     </tr>
                   </table>
                 </td>
               </tr>
             </table>
           </div>
-          <div style="text-align:center; font-size:9pt; font-weight:bold; color:#64748b;">1 / ${totalPages}</div>
+          <div style="text-align:center; font-size:8.5pt; font-weight:bold; color:#64748b;">1 / ${totalPages}</div>
         </div>
       `;
 
       // =======================================================================
-      // MUKA SURAT 2 (100% SEPERTI ATTACHMENT 3)
+      // MUKA SURAT 2
       // =======================================================================
       const jb = d.jenisBangunan || {};
-      const selJb = (label, obj) => `
-        <td style="width:33.3%; vertical-align:top; padding:4px 6px; font-size:8.2pt;">
-          <table style="width:100%; border-collapse:collapse;">
+      const selJb = (label, obj, labelWidthPx) => `
+        <td style="width:33.3%; vertical-align:top; padding:5px 2px; font-size:10pt;">
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+            <colgroup>
+              <col style="width:${labelWidthPx}px;" />
+              <col style="width:24px;" />
+              <col />
+            </colgroup>
             <tr>
-              <td style="vertical-align:top; line-height:1.2;">${label}</td>
-              <td style="width:28px; text-align:right; vertical-align:top;">${kotakTick(!!obj?.chk)}</td>
+              <td style="vertical-align:top; line-height:1.15; padding-right:4px; font-size:10pt;">${label}</td>
+              <td style="vertical-align:top; text-align:left;">${kotakTick(!!obj?.chk)}</td>
+              <td></td>
             </tr>
             <tr>
-              <td style="padding-top:6px;">Bilangan Unit:</td>
-              <td style="border-bottom:1px solid #000; text-align:center; padding-top:6px;">${obj?.chk && obj?.unit ? obj.unit : "&nbsp;"}</td>
+              <td style="padding-top:5px; font-size:10pt; padding-right:4px; white-space:nowrap;">Bilangan Unit:</td>
+              <td style="border-bottom:1px solid #000; text-align:center; padding-top:5px; font-size:10pt;">${obj?.chk && obj?.unit ? obj.unit : "&nbsp;"}</td>
+              <td></td>
             </tr>
           </table>
         </td>
@@ -2282,100 +2419,108 @@ Portal rasmi : jtksm.mohr.gov.my
         return t;
       };
 
-      const barisJadualMs2 = [];
+      const barisGabunganMs2 = [];
+      const tdPemisah = `<td style="border:none; padding:0;">&nbsp;</td>`;
       if (melimpahLampiran1) {
-        barisJadualMs2.push(`
+        barisGabunganMs2.push(`
           <tr>
-            <td colspan="3" style="border:1px solid #000; padding:8px 4px; text-align:center; font-weight:bold; font-size:8pt; background:#f8fafc;">
+            <td colspan="3" style="border:1px solid #000; padding:4px; text-align:center; font-weight:bold; font-size:10pt; background:#f8fafc;">
               RUJUK LAMPIRAN 1<br/>(${bilikList.length} Ruang Tidur)
+            </td>
+            ${tdPemisah}
+            <td colspan="4" style="border:1px solid #000; padding:4px; text-align:center; font-weight:bold; font-size:10pt; background:#f8fafc;">
+              RUJUK LAMPIRAN 1<br/>(Senarai Lengkap)
             </td>
           </tr>
         `);
         for (let i = 1; i < 11; i++) {
-          barisJadualMs2.push(`<tr><td style="border:1px solid #000; height:17px;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
+          barisGabunganMs2.push(`
+            <tr style="height:20px;">
+              <td style="border:1px solid #000;">&nbsp;</td>
+              <td style="border:1px solid #000;">&nbsp;</td>
+              <td style="border:1px solid #000;">&nbsp;</td>
+              ${tdPemisah}
+              <td style="border:1px solid #000;">&nbsp;</td>
+              <td style="border:1px solid #000;">&nbsp;</td>
+              <td style="border:1px solid #000;">&nbsp;</td>
+              <td style="border:1px solid #000;">&nbsp;</td>
+            </tr>
+          `);
         }
       } else {
         for (let i = 0; i < 11; i++) {
           const b = bilikList[i];
           if (b) {
             const layak = kiraLayakPerBilik(b.saiz);
-            barisJadualMs2.push(`
-              <tr>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt; line-height:1.15;">${formatNamaBilik2Baris(b.nama)}</td>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt;">${Number(b.saiz).toFixed(2)}</td>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt;">${layak}</td>
+            barisGabunganMs2.push(`
+              <tr style="height:24px;">
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8.5pt; line-height:1.15; vertical-align:middle;">${formatNamaBilik2Baris(b.nama)}</td>
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:10pt; vertical-align:middle;">${Number(b.saiz).toFixed(2)}</td>
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:10pt; vertical-align:middle;">${layak}</td>
+                ${tdPemisah}
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:10pt; vertical-align:middle;">${b.penghuni}</td>
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:10pt; vertical-align:middle;">${b.katil}</td>
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:10pt; vertical-align:middle;">${b.tilam}</td>
+                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:10pt; vertical-align:middle;">${b.almari}</td>
               </tr>
             `);
           } else {
-            barisJadualMs2.push(`<tr><td style="border:1px solid #000; height:17px;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
-          }
-        }
-      }
-
-      const barisFasilitiMs2 = [];
-      if (melimpahLampiran1) {
-        barisFasilitiMs2.push(`
-          <tr>
-            <td colspan="4" style="border:1px solid #000; padding:8px 4px; text-align:center; font-weight:bold; font-size:8pt; background:#f8fafc;">
-              RUJUK LAMPIRAN 1<br/>(Senarai Lengkap)
-            </td>
-          </tr>
-        `);
-        for (let i = 1; i < 11; i++) {
-          barisFasilitiMs2.push(`<tr><td style="border:1px solid #000; height:17px;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
-        }
-      } else {
-        for (let i = 0; i < 11; i++) {
-          const b = bilikList[i];
-          if (b) {
-            barisFasilitiMs2.push(`
-              <tr>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt; height:23px;">${b.penghuni}</td>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt;">${b.katil}</td>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt;">${b.tilam}</td>
-                <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8pt;">${b.almari}</td>
+            barisGabunganMs2.push(`
+              <tr style="height:20px;">
+                <td style="border:1px solid #000;">&nbsp;</td>
+                <td style="border:1px solid #000;">&nbsp;</td>
+                <td style="border:1px solid #000;">&nbsp;</td>
+                ${tdPemisah}
+                <td style="border:1px solid #000;">&nbsp;</td>
+                <td style="border:1px solid #000;">&nbsp;</td>
+                <td style="border:1px solid #000;">&nbsp;</td>
+                <td style="border:1px solid #000;">&nbsp;</td>
               </tr>
             `);
-          } else {
-            barisFasilitiMs2.push(`<tr><td style="border:1px solid #000; height:17px;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
           }
         }
       }
 
       const ms2HTML = `
-        <div class="helaian-a4-berasingan" style="font-size: 8.5pt; line-height: 1.28;">
+        <div class="helaian-a4-berasingan" style="font-size: 10pt; line-height: 1.2;">
           <div>
             ${headerAc1a}
-            <table style="width:100%; border-collapse:collapse;">
+            <table style="width:100%; border-collapse:collapse; font-size:10pt;">
               <tr>
-                <td style="width:74%; vertical-align:top; padding-right:12px;">
+                <td style="width:74%; vertical-align:top; padding-right:10px;">
                   <!-- c) Jenis Bangunan -->
-                  <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
+                  <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">c)</td>
                       <td>
                         Jenis bangunan yang digunakan :
-                        <table style="width:100%; border-collapse:collapse; margin-top:6px;">
+                        <table style="width:100%; border-collapse:collapse; margin-top:4px; table-layout:fixed;">
                           <tr>
-                            ${selJb("Rumah<br/>Teres", jb.teres)}
-                            ${selJb("Rumah<br/>Kampung", jb.kampung)}
-                            ${selJb("Rumah Kedai /<br/><span style='text-decoration:line-through;'>Kedai Pejabat</span>", jb.kedai)}
+                            ${selJb("Rumah<br/>Teres", jb.teres, 108)}
+                            ${selJb("Rumah<br/>Kampung", jb.kampung, 96)}
+                            ${selJb("Rumah Kedai /<br/><span style='text-decoration:line-through;'>Kedai Pejabat</span>", jb.kedai, 104)}
                           </tr>
                           <tr>
-                            ${selJb("<em>Town House</em>", jb.townhouse)}
-                            ${selJb("Banglo", jb.banglo)}
-                            ${selJb("<em>SoFo/SoHo</em>", jb.sofo)}
+                            ${selJb("<em>Town House</em>", jb.townhouse, 108)}
+                            ${selJb("Banglo", jb.banglo, 96)}
+                            ${selJb("<em>SoFo/SoHo</em>", jb.sofo, 104)}
                           </tr>
                           <tr>
-                            ${selJb("Pangsapuri<br/><span style='font-size:7pt;'>(Termasuk Rumah<br/>Pangsa)</span>", jb.pangsapuri)}
-                            ${selJb("Kabin/ Rumah<br/>Kongsi", jb.kabin)}
-                            <td style="width:33.3%; vertical-align:top; padding:4px 6px; font-size:8.2pt;">
+                            ${selJb("Pangsapuri<br/><span style='font-size:10pt;'>(Termasuk Rumah<br/>Pangsa)</span>", jb.pangsapuri, 108)}
+                            ${selJb("Kabin/ Rumah<br/>Kongsi", jb.kabin, 96)}
+                            <td style="width:33.3%; vertical-align:top; padding:5px 2px; font-size:10pt;">
                               <div>Lain-lain (Nyatakan) :</div>
                               <div style="border-bottom:1px solid #000; min-height:18px; margin-top:2px;">${jb.lain?.chk ? jb.lain.teks : "&nbsp;"}</div>
-                              <table style="width:100%; border-collapse:collapse; margin-top:5px;">
+                              <table style="width:100%; border-collapse:collapse; margin-top:5px; table-layout:fixed;">
+                                <colgroup>
+                                  <col style="width:104px;" />
+                                  <col style="width:24px;" />
+                                  <col />
+                                </colgroup>
                                 <tr>
-                                  <td>Bilangan Unit:</td>
-                                  <td style="border-bottom:1px solid #000; width:32px; text-align:center;">${jb.lain?.chk ? jb.lain.unit : "&nbsp;"}</td>
+                                  <td style="font-size:10pt; padding-right:4px; white-space:nowrap;">Bilangan Unit:</td>
+                                  <td style="border-bottom:1px solid #000; text-align:center;">${jb.lain?.chk ? jb.lain.unit : "&nbsp;"}</td>
+                                  <td></td>
                                 </tr>
                               </table>
                             </td>
@@ -2386,12 +2531,12 @@ Portal rasmi : jtksm.mohr.gov.my
                   </table>
 
                   <!-- d) Pemilikan Bangunan -->
-                  <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+                  <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
-                      <td style="width:24px;">d)</td>
-                      <td>
+                      <td style="width:24px; vertical-align:top;">d)</td>
+                      <td style="vertical-align:top;">
                         Pemilikan Bangunan :
-                        <div style="margin-top:8px;">
+                        <div style="margin-top:5px;">
                           Milik Sendiri &nbsp;&nbsp; ${kotakTick(d.pemilikan === "Milik Sendiri")}
                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                           Sewaan &nbsp;&nbsp; ${kotakTick(d.pemilikan === "Sewaan")}
@@ -2401,22 +2546,22 @@ Portal rasmi : jtksm.mohr.gov.my
                   </table>
 
                   <!-- e) Bilangan pekerja sedia ada -->
-                  <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+                  <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">e)</td>
                       <td>
                         Bilangan pekerja sedia ada di penginapan berpusat <strong><em>(jika ada)</em></strong>
-                        <table style="width:100%; border-collapse:collapse; margin-top:6px; text-align:center; font-size:8.2pt;">
+                        <table style="width:100%; border-collapse:collapse; margin-top:5px; text-align:center; font-size:10pt;">
                           <tr>
                             <th rowspan="2" style="border:1px solid #000; padding:3px; width:24%; font-weight:normal;">Pekerja</th>
-                            <th colspan="2" style="border:1px solid #000; padding:2px; font-weight:normal;">Tempatan</th>
-                            <th colspan="2" style="border:1px solid #000; padding:2px; font-weight:normal;">Asing</th>
+                            <th colspan="2" style="border:1px solid #000; padding:3px; font-weight:normal;">Tempatan</th>
+                            <th colspan="2" style="border:1px solid #000; padding:3px; font-weight:normal;">Asing</th>
                           </tr>
                           <tr>
-                            <th style="border:1px solid #000; padding:2px; width:19%; font-weight:normal;">Lelaki</th>
-                            <th style="border:1px solid #000; padding:2px; width:19%; font-weight:normal;">Wanita</th>
-                            <th style="border:1px solid #000; padding:2px; width:19%; font-weight:normal;">Lelaki</th>
-                            <th style="border:1px solid #000; padding:2px; width:19%; font-weight:normal;">Wanita</th>
+                            <th style="border:1px solid #000; padding:3px; width:19%; font-weight:normal;">Lelaki</th>
+                            <th style="border:1px solid #000; padding:3px; width:19%; font-weight:normal;">Wanita</th>
+                            <th style="border:1px solid #000; padding:3px; width:19%; font-weight:normal;">Lelaki</th>
+                            <th style="border:1px solid #000; padding:3px; width:19%; font-weight:normal;">Wanita</th>
                           </tr>
                           <tr>
                             <td style="border:1px solid #000; padding:3px;">Jumlah</td>
@@ -2431,113 +2576,116 @@ Portal rasmi : jtksm.mohr.gov.my
                   </table>
 
                   <!-- f) Saiz keluasan lantai -->
-                  <table style="width:100%; border-collapse:collapse;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">f)</td>
                       <td>
                         Saiz keluasan lantai ruang tidur/bilik tidur di penginapan/penginapan berpusat.
-                        <table style="width:74%; border-collapse:collapse; margin-top:4px; margin-bottom:10px; font-size:8.2pt;">
+                        <table style="width:81%; border-collapse:collapse; table-layout:fixed; margin-top:4px; margin-bottom:7px; font-size:10pt;">
+                          <colgroup>
+                            <col style="width:76.54%;" />
+                            <col style="width:11.73%;" />
+                            <col style="width:11.73%;" />
+                          </colgroup>
                           <tr>
-                            <td colspan="3" style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:2px 5px;">DORMITORI</td>
+                            <td colspan="3" style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:3px 5px;">DORMITORI</td>
                           </tr>
                           <tr>
-                            <td style="border:1px solid #000; padding:2px 5px;">Bilangan Unit</td>
-                            <td style="border:1px solid #000; padding:2px 5px; width:36px; text-align:center;">${d.bilUnit || "&nbsp;"}</td>
-                            <td style="border:1px solid #000; padding:2px 5px; width:42px; text-align:center;">Unit</td>
+                            <td style="border:1px solid #000; padding:3px 5px;">Bilangan Unit</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${d.bilUnit || "&nbsp;"}</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">Unit</td>
                           </tr>
                           <tr>
-                            <td style="border:1px solid #000; padding:2px 5px;">Bilangan Tandas</td>
-                            <td style="border:1px solid #000; padding:2px 5px; text-align:center;">${d.bilTandas || "&nbsp;"}</td>
-                            <td style="border:1px solid #000; padding:2px 5px; text-align:center;">Unit</td>
+                            <td style="border:1px solid #000; padding:3px 5px;">Bilangan Tandas</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${d.bilTandas || "&nbsp;"}</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">Unit</td>
                           </tr>
                           <tr>
-                            <td style="border:1px solid #000; padding:2px 5px;">Bilangan Bilik Mandi (Ruangan terbuka)</td>
-                            <td style="border:1px solid #000; padding:2px 5px; text-align:center;">${d.bilBilikMandi || "&nbsp;"}</td>
-                            <td style="border:1px solid #000; padding:2px 5px; text-align:center;">Unit</td>
+                            <td style="border:1px solid #000; padding:3px 5px;">Bilangan Bilik Mandi (Ruangan terbuka)</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${d.bilBilikMandi || "&nbsp;"}</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">Unit</td>
                           </tr>
                           <tr>
-                            <td style="border:1px solid #000; padding:2px 5px;">Bilangan Bilik Mandi + Tandas</td>
-                            <td style="border:1px solid #000; padding:2px 5px; text-align:center;">${d.bilMandiTandas && d.bilMandiTandas !== "0" ? d.bilMandiTandas : "&nbsp;"}</td>
-                            <td style="border:1px solid #000; padding:2px 5px; text-align:center;">Unit</td>
-                          </tr>
-                        </table>
-
-                        <table style="width:100%; border-collapse:collapse;">
-                          <tr>
-                            <td style="width:46%; vertical-align:top; padding-right:12px;">
-                              <table style="width:100%; border-collapse:collapse; text-align:center; font-size:7.5pt;">
-                                <tr>
-                                  <th style="border:1px solid #000; background:#d9d9d9; padding:4px 2px; width:34%;">Ruang<br/>Tidur</th>
-                                  <th style="border:1px solid #000; background:#d9d9d9; padding:4px 2px; width:32%;">Saiz<br/>Keluasan</th>
-                                  <th style="border:1px solid #000; background:#d9d9d9; padding:4px 2px; width:34%; font-size:6.8pt;">Bil. Pekerja<br/>Boleh<br/>Ditempatkan</th>
-                                </tr>
-                                ${barisJadualMs2.join("")}
-                                <tr>
-                                  <td colspan="2" style="border:1px solid #000; padding:3px; font-weight:bold;">Jumlah</td>
-                                  <td style="border:1px solid #000; padding:3px; font-weight:bold;">${jumLayakSemua}</td>
-                                </tr>
-                              </table>
-                            </td>
-                            <td style="width:54%; vertical-align:top;">
-                              <table style="width:100%; border-collapse:collapse; text-align:center; font-size:7.5pt;">
-                                <tr>
-                                  <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:3px 2px; width:28%;">Bil.<br/>Penghuni<br/>sebenar</th>
-                                  <th colspan="3" style="border:1px solid #000; background:#d9d9d9; padding:2px;">Bil. Fasiliti Sebenar</th>
-                                </tr>
-                                <tr>
-                                  <th style="border:1px solid #000; background:#d9d9d9; padding:2px; width:21%;">Katil</th>
-                                  <th style="border:1px solid #000; background:#d9d9d9; padding:2px; width:21%;">Tilam</th>
-                                  <th style="border:1px solid #000; background:#d9d9d9; padding:2px; width:30%; font-size:7pt;">Almari<br/>Berkunci</th>
-                                </tr>
-                                ${barisFasilitiMs2.join("")}
-                                <tr>
-                                  <td style="border:1px solid #000; padding:3px; font-weight:bold;">${jumPenghuniSemua}</td>
-                                  <td style="border:1px solid #000; padding:3px; font-weight:bold;">${jumKatilSemua}</td>
-                                  <td style="border:1px solid #000; padding:3px; font-weight:bold;">${jumTilamSemua}</td>
-                                  <td style="border:1px solid #000; padding:3px; font-weight:bold;">${jumAlmariSemua}</td>
-                                </tr>
-                              </table>
-                            </td>
+                            <td style="border:1px solid #000; padding:3px 5px;">Bilangan Bilik Mandi + Tandas</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${d.bilMandiTandas && d.bilMandiTandas !== "0" ? d.bilMandiTandas : "&nbsp;"}</td>
+                            <td style="border:1px solid #000; padding:3px 2px; text-align:center;">Unit</td>
                           </tr>
                         </table>
 
-                        <div style="font-size:7.5pt; font-weight:bold; font-style:italic; margin-top:8px;">
+                        <!-- JADUAL KIRI & KANAN DALAM SATU TABLE BERKONGSI BARIS (<tr>) SAMA -->
+                        <table style="width:100%; border-collapse:collapse; text-align:center; font-size:10pt; table-layout:fixed;">
+                          <colgroup>
+                            <col style="width:15.2%;" />
+                            <col style="width:14.3%;" />
+                            <col style="width:15.2%;" />
+                            <col style="width:1.3%;" />
+                            <col style="width:16.0%;" />
+                            <col style="width:11.3%;" />
+                            <col style="width:11.3%;" />
+                            <col style="width:15.4%;" />
+                          </colgroup>
+                          <tr>
+                            <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.15;">Ruang<br/>Tidur</th>
+                            <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.15;">Saiz<br/>Keluasan</th>
+                            <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.15;">Bil. Pekerja<br/>Boleh<br/>Ditempatkan</th>
+                            <td rowspan="2" style="border:none; padding:0;">&nbsp;</td>
+                            <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.15;">Bil.<br/>Penghuni<br/>sebenar</th>
+                            <th colspan="3" style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.1;">Bil. Fasiliti Sebenar</th>
+                          </tr>
+                          <tr>
+                            <th style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.1;">Katil</th>
+                            <th style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.1;">Tilam</th>
+                            <th style="border:1px solid #000; background:#d9d9d9; padding:2px; font-size:8pt; font-weight:bold; line-height:1.05;">Almari<br/>Berkunci</th>
+                          </tr>
+                          ${barisGabunganMs2.join("")}
+                          <tr style="height:24px;">
+                            <td colspan="2" style="border:1px solid #000; padding:2px; font-weight:bold; font-size:10pt;">Jumlah</td>
+                            <td style="border:1px solid #000; padding:2px; font-weight:bold; font-size:10pt;">${jumLayakSemua}</td>
+                            <td style="border:none; padding:0;">&nbsp;</td>
+                            <td style="border:1px solid #000; padding:2px; font-weight:bold; font-size:10pt;">${jumPenghuniSemua}</td>
+                            <td style="border:1px solid #000; padding:2px; font-weight:bold; font-size:10pt;">${jumKatilSemua}</td>
+                            <td style="border:1px solid #000; padding:2px; font-weight:bold; font-size:10pt;">${jumTilamSemua}</td>
+                            <td style="border:1px solid #000; padding:2px; font-weight:bold; font-size:10pt;">${jumAlmariSemua}</td>
+                          </tr>
+                        </table>
+
+                        <div style="font-size:10pt; font-weight:bold; font-style:italic; margin-top:5px; line-height:1.15;">
                           Lengkapkan LAMPIRAN 1 jika terdapat lebih dari satu unit dalam penginapan yang mempunyai saiz keluasan bilik tidur yang berbeza${melimpahLampiran1 ? " (Sila rujuk LAMPIRAN 1 yang disertakan)." : "."}
                         </div>
                       </td>
                     </tr>
                   </table>
                 </td>
-                <!-- KOLUM KANAN MS 2: KOTAK HEADER + GARISAN KIRI SAHAJA (SEPERTI ATTACHMENT 3) -->
+                <!-- KOLUM KANAN MS 2 -->
                 <td style="width:26%; vertical-align:top;">
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
-                      <td style="border:1px solid #000; text-align:center; padding:4px 6px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksan</td>
+                      <td style="border:1px solid #000; text-align:center; padding:4px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksan</td>
                     </tr>
                     <tr>
-                      <td style="border-left:1px solid #000; height:760px; vertical-align:top; padding:6px;">&nbsp;</td>
+                      <td style="border-left:1px solid #000; height:860px; vertical-align:top; padding:6px;">&nbsp;</td>
                     </tr>
                   </table>
                 </td>
               </tr>
             </table>
           </div>
-          <div style="text-align:center; font-size:9pt; font-weight:bold; color:#64748b;">2 / ${totalPages}</div>
+          <div style="text-align:center; font-size:8.5pt; font-weight:bold; color:#64748b;">2 / ${totalPages}</div>
         </div>
       `;
 
       // =======================================================================
-      // MUKA SURAT 3 (100% SEPERTI ATTACHMENT 5)
+      // MUKA SURAT 3
       // =======================================================================
       const binaBarisKemudahan = (list, statusArr) =>
         list
           .map(
             (teks, idx) => `
             <tr>
-              <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:28px;">${idx + 1}.</td>
-              <td style="border:1px solid #000; padding:2.5px 6px;">${teks}</td>
-              <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px;">${statusArr[idx] ? "√" : "&nbsp;"}</td>
-              <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px;">${!statusArr[idx] ? "√" : "&nbsp;"}</td>
+              <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:28px; font-size:10pt;">${idx + 1}.</td>
+              <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">${teks}</td>
+              <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${statusArr[idx] ? "√" : "&nbsp;"}</td>
+              <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${!statusArr[idx] ? "√" : "&nbsp;"}</td>
             </tr>
           `
           )
@@ -2545,28 +2693,28 @@ Portal rasmi : jtksm.mohr.gov.my
 
       const kemARows = `
         <tr>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:28px;">1.</td>
-          <td style="border:1px solid #000; padding:2.5px 6px;">Katil berukuran tidak kurang 1.7 meter persegi.</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px;">${d.kemA[0] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px;">${!d.kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:28px; font-size:10pt;">1.</td>
+          <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Katil berukuran tidak kurang 1.7 meter persegi.</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${d.kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${!d.kemA[0] ? "√" : "&nbsp;"}</td>
         </tr>
         <tr>
-          <td style="border:1px solid #000; padding:2.5px 4px;">&nbsp;</td>
-          <td style="border:1px solid #000; padding:2.5px 6px;">Katil bertingkat dengan ruang antara dua katil tidak kurang daripada 0.7 meter persegi).</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">${d.kemA[0] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">${!d.kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; font-size:10pt;">&nbsp;</td>
+          <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Katil bertingkat dengan ruang antara dua katil tidak kurang daripada 0.7 meter persegi).</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${d.kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!d.kemA[0] ? "√" : "&nbsp;"}</td>
         </tr>
         <tr>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">2.</td>
-          <td style="border:1px solid #000; padding:2.5px 6px;">Tilam dengan ketebalan tidak kurang daripada 4 inci, bantal dan selimut.</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">${d.kemA[1] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">${!d.kemA[1] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">2.</td>
+          <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Tilam dengan ketebalan tidak kurang daripada 4 inci, bantal dan selimut.</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${d.kemA[1] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!d.kemA[1] ? "√" : "&nbsp;"}</td>
         </tr>
         <tr>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">3.</td>
-          <td style="border:1px solid #000; padding:2.5px 6px;">Almari berkunci berukuran tidak kurang daripada 0.35 meter panjang, 0.35 meter lebar dan 0.9 meter tinggi.</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">${d.kemA[2] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center;">${!d.kemA[2] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">3.</td>
+          <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Almari berkunci berukuran tidak kurang daripada 0.35 meter panjang, 0.35 meter lebar dan 0.9 meter tinggi.</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${d.kemA[2] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!d.kemA[2] ? "√" : "&nbsp;"}</td>
         </tr>
       `;
 
@@ -2578,40 +2726,40 @@ Portal rasmi : jtksm.mohr.gov.my
       };
 
       const ms3HTML = `
-        <div class="helaian-a4-berasingan" style="font-size: 8.5pt; line-height: 1.25;">
+        <div class="helaian-a4-berasingan" style="font-size: 10pt; line-height: 1.18;">
           <div>
             ${headerAc1a}
-            <table style="width:100%; border-collapse:collapse;">
+            <table style="width:100%; border-collapse:collapse; font-size:10pt;">
               <tr>
-                <td style="width:74%; vertical-align:top; padding-right:12px;">
-                  <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
+                <td style="width:74%; vertical-align:top; padding-right:10px;">
+                  <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">g)</td>
                       <td>
                         Kadar Caj atau Sewa Penginapan/Penginapan Berpusat
-                        <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:8.2pt;">
+                        <table style="width:100%; border-collapse:collapse; margin-top:5px; font-size:10pt;">
                           <tr>
-                            <td style="width:26px; vertical-align:top; padding:4px 0;">i)</td>
-                            <td style="width:180px; vertical-align:top; padding:4px 0;">
+                            <td style="width:24px; vertical-align:top; padding:4px 0;">i)</td>
+                            <td style="width:185px; vertical-align:top; padding:4px 0; line-height:1.15;">
                               Caj sewa penginapan kepada pekerja (per pekerja)<br/>
-                              <span style="font-size:6.8pt;">* Untuk pemohon kategori majikan</span>
+                              <span style="font-size:10pt;">* Untuk pemohon kategori majikan</span>
                             </td>
                             <td style="vertical-align:top; padding:4px 0;">
                               <div>${kotakTick(!katPenyedia && d.cajPekerjaJenis === "Percuma")} &nbsp; Percuma</div>
-                              <div style="margin-top:2px;">${kotakTick(!katPenyedia && d.cajPekerjaJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:85px; text-align:center;">${!katPenyedia && d.cajPekerjaJenis === "Bayaran" ? d.cajPekerjaRm : "&nbsp;"}</span></div>
-                              <div style="padding-left:78px; font-size:7.8pt;">${!katPenyedia ? formatTempohCaj(d.cajPekerjaJenis, d.cajPekerjaTempoh) : "sebulan/sehari/ minggu"}</div>
+                              <div style="margin-top:4px;">${kotakTick(!katPenyedia && d.cajPekerjaJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:75px; text-align:center;">${!katPenyedia && d.cajPekerjaJenis === "Bayaran" ? d.cajPekerjaRm : "&nbsp;"}</span></div>
+                              <div style="padding-left:60px; font-size:10pt;">${!katPenyedia ? formatTempohCaj(d.cajPekerjaJenis, d.cajPekerjaTempoh) : "sebulan/sehari/ minggu"}</div>
                             </td>
                           </tr>
                           <tr>
-                            <td style="vertical-align:top; padding:6px 0 4px 0;">ii)</td>
-                            <td style="vertical-align:top; padding:6px 0 4px 0;">
+                            <td style="vertical-align:top; padding:5px 0 4px 0;">ii)</td>
+                            <td style="vertical-align:top; padding:5px 0 4px 0; line-height:1.15;">
                               Caj sewa penginapan kepada majikan (per pekerja)<br/>
-                              <span style="font-size:6.8pt;">* Untuk pemohon kategori Penyedia Penginapan Berpusat</span>
+                              <span style="font-size:10pt;">* Untuk pemohon kategori Penyedia Penginapan Berpusat</span>
                             </td>
-                            <td style="vertical-align:top; padding:6px 0 4px 0;">
+                            <td style="vertical-align:top; padding:5px 0 4px 0;">
                               <div>${kotakTick(katPenyedia && d.cajMajikanJenis === "Percuma")} &nbsp; Percuma</div>
-                              <div style="margin-top:2px;">${kotakTick(katPenyedia && d.cajMajikanJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:85px; text-align:center;">${katPenyedia && d.cajMajikanJenis === "Bayaran" ? d.cajMajikanRm : "&nbsp;"}</span></div>
-                              <div style="padding-left:78px; font-size:7.8pt;">${katPenyedia ? formatTempohCaj(d.cajMajikanJenis, d.cajMajikanTempoh) : "sebulan/sehari/ minggu"}</div>
+                              <div style="margin-top:4px;">${kotakTick(katPenyedia && d.cajMajikanJenis === "Bayaran")} &nbsp; Bayaran: RM <span style="display:inline-block; border-bottom:1px solid #000; min-width:75px; text-align:center;">${katPenyedia && d.cajMajikanJenis === "Bayaran" ? d.cajMajikanRm : "&nbsp;"}</span></div>
+                              <div style="padding-left:60px; font-size:10pt;">${katPenyedia ? formatTempohCaj(d.cajMajikanJenis, d.cajMajikanTempoh) : "sebulan/sehari/ minggu"}</div>
                             </td>
                           </tr>
                         </table>
@@ -2619,91 +2767,97 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:8px; font-size:9pt;">
+                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:4px 6px; margin-bottom:6px; font-size:12pt;">
                     BAHAGIAN C: KEMUDAHAN YANG DISEDIAKAN
                   </div>
 
-                  <div style="margin-bottom:8px;">
-                    <div style="margin-bottom:4px;">a) &nbsp;&nbsp; Kemudahan Yang Tidak Boleh Dikongsi :</div>
-                    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+                  <div style="margin-bottom:6px;">
+                    <div style="margin-bottom:4px; font-size:10pt;">a) &nbsp;&nbsp; Kemudahan Yang Tidak Boleh Dikongsi :</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                       <tr>
-                        <th style="border:1px solid #000; padding:3px; width:28px;">Bil.</th>
-                        <th style="border:1px solid #000; padding:3px; text-align:left;">Kemudahan</th>
-                        <th style="border:1px solid #000; padding:3px; width:50px;">Ada (√)</th>
-                        <th style="border:1px solid #000; padding:3px; width:50px;">Tiada (√)</th>
+                        <th style="border:1px solid #000; padding:3px; width:28px; font-size:10pt; font-weight:bold;">Bil.</th>
+                        <th style="border:1px solid #000; padding:3px; text-align:left; font-size:10pt; font-weight:bold;">Kemudahan</th>
+                        <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Ada (√)</th>
+                        <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Tiada (√)</th>
                       </tr>
                       ${kemARows}
                     </table>
                   </div>
 
-                  <div style="margin-bottom:8px;">
-                    <div style="margin-bottom:4px;">b) &nbsp;&nbsp; Kemudahan Minimum Untuk Bangunan :</div>
-                    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+                  <div style="margin-bottom:6px;">
+                    <div style="margin-bottom:4px; font-size:10pt;">b) &nbsp;&nbsp; Kemudahan Minimum Untuk Bangunan :</div>
+                    <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                       <tr>
-                        <th style="border:1px solid #000; padding:3px; width:28px;">Bil.</th>
-                        <th style="border:1px solid #000; padding:3px; text-align:left;">Kemudahan</th>
-                        <th style="border:1px solid #000; padding:3px; width:50px;">Ada (√)</th>
-                        <th style="border:1px solid #000; padding:3px; width:50px;">Tiada (√)</th>
+                        <th style="border:1px solid #000; padding:3px; width:28px; font-size:10pt; font-weight:bold;">Bil.</th>
+                        <th style="border:1px solid #000; padding:3px; text-align:left; font-size:10pt; font-weight:bold;">Kemudahan</th>
+                        <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Ada (√)</th>
+                        <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Tiada (√)</th>
                       </tr>
                       ${binaBarisKemudahan(SENARAI_KEMUDAHAN_B, d.kemB)}
                     </table>
                   </div>
-
-                  <div>
-                    <div style="margin-bottom:4px;">c) &nbsp;&nbsp; Kemudahan-Kemudahan Lain Yang Disediakan (Jika ada) :</div>
-                    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
-                      <tr>
-                        <th style="border:1px solid #000; padding:3px; width:28px;">Bil.</th>
-                        <th style="border:1px solid #000; padding:3px; text-align:left;">Kemudahan</th>
-                        <th style="border:1px solid #000; padding:3px; width:50px;">Ada (√)</th>
-                        <th style="border:1px solid #000; padding:3px; width:50px;">Tiada (√)</th>
-                      </tr>
-                      ${binaBarisKemudahan(SENARAI_KEMUDAHAN_C, d.kemC)}
-                    </table>
-                  </div>
                 </td>
-                <!-- KOLUM KANAN MS 3: KOTAK HEADER + GARISAN KIRI SAHAJA (SEPERTI ATTACHMENT 5) -->
-                <td style="width:26%; vertical-align:top;">
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+
+                <!-- KOLUM KANAN BAHAGIAN ATAS (GARISAN MENEGAK PENUH 100% TANPA TERPUTUS) -->
+                <td style="width:26%; vertical-align:top; border-left:1px solid #000; padding:0;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
-                      <td style="border:1px solid #000; text-align:center; padding:4px 6px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksa</td>
+                      <td style="border-top:1px solid #000; border-right:1px solid #000; border-bottom:1px solid #000; text-align:center; padding:4px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksa</td>
                     </tr>
                     <tr>
-                      <td style="border-left:1px solid #000; height:760px; vertical-align:top; padding:4px 6px; font-size:8.2pt; line-height:1.3;">
+                      <td style="vertical-align:top; padding:5px; font-size:10pt; line-height:1.25;">
                         <div style="text-align:center;">${(d.catatanKananMs3 || "").replace(/\n/g, "<br/>")}</div>
-                        <div style="margin-top:555px;">Lain-lain kemudahan :<br/>${d.lainKemudahanCatatan || ""}</div>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
+
+              <!-- BARIS SEBARIS TEPAT: c) KEMUDAHAN-KEMUDAHAN LAIN & Lain-lain kemudahan : -->
+              <tr>
+                <td style="width:74%; vertical-align:top; padding-right:10px;">
+                  <div style="margin-bottom:4px; font-size:10pt;">c) &nbsp;&nbsp; Kemudahan-Kemudahan Lain Yang Disediakan (Jika ada) :</div>
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
+                    <tr>
+                      <th style="border:1px solid #000; padding:3px; width:28px; font-size:10pt; font-weight:bold;">Bil.</th>
+                      <th style="border:1px solid #000; padding:3px; text-align:left; font-size:10pt; font-weight:bold;">Kemudahan</th>
+                      <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Ada (√)</th>
+                      <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Tiada (√)</th>
+                    </tr>
+                    ${binaBarisKemudahan(SENARAI_KEMUDAHAN_C, d.kemC)}
+                  </table>
+                </td>
+                <td style="width:26%; vertical-align:top; border-left:1px solid #000; padding:0 5px 5px 5px; font-size:10pt; line-height:1.25;">
+                  <div>Lain-lain kemudahan :<br/>${d.lainKemudahanCatatan || ""}</div>
+                </td>
+              </tr>
             </table>
           </div>
-          <div style="text-align:center; font-size:9pt; font-weight:bold; color:#64748b;">3 / ${totalPages}</div>
+          <div style="text-align:center; font-size:8.5pt; font-weight:bold; color:#64748b;">3 / ${totalPages}</div>
         </div>
       `;
 
       // =======================================================================
-      // MUKA SURAT 4 (100% SEPERTI ATTACHMENT 7)
+      // MUKA SURAT 4
       // =======================================================================
       const justifikasiLinesHTML = (d.justifikasiTeks || "").trim().split(/\r?\n/).join("<br/>");
       const syorSokong = d.syorPemeriksa === "Syor Sokong";
 
       const ms4HTML = `
-        <div class="helaian-a4-berasingan" style="font-size: 8.5pt; line-height: 1.28;">
+        <div class="helaian-a4-berasingan" style="font-size: 10pt; line-height: 1.24;">
           <div>
             ${headerAc1a}
-            <table style="width:100%; border-collapse:collapse;">
+            <table style="width:100%; border-collapse:collapse; font-size:10pt;">
               <tr>
-                <td style="width:74%; vertical-align:top; padding-right:12px;">
-                  <div style="text-align:center; font-weight:bold; font-size:9pt;">JUMLAH KAPASITI YANG LAYAK</div>
-                  <div style="text-align:center; font-weight:bold; font-style:italic; font-size:8.2pt; margin-bottom:5px;">(Kelayakan berdasarkan ketetapan dibawah)</div>
+                <td style="width:74%; vertical-align:top; padding-right:10px;">
+                  <div style="text-align:center; font-weight:bold; font-size:10pt;">JUMLAH KAPASITI YANG LAYAK</div>
+                  <div style="text-align:center; font-weight:bold; font-style:italic; font-size:10pt; margin-bottom:12px;">(Kelayakan berdasarkan ketetapan dibawah)</div>
 
-                  <table style="width:100%; border-collapse:collapse; text-align:center; font-size:8.2pt; margin-bottom:14px;">
+                  <table style="width:100%; border-collapse:collapse; text-align:center; font-size:10pt; margin-bottom:19px;">
                     <tr>
-                      <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:28%;">Perkara</th>
-                      <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:36%;">Bukan Berbentuk<br/>Dormitori</th>
-                      <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:36%;">Berbentuk Dormitori</th>
+                      <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:28%; font-size:10pt;">Perkara</th>
+                      <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:36%; font-size:10pt;">Bukan Berbentuk<br/>Dormitori</th>
+                      <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:36%; font-size:10pt;">Berbentuk Dormitori</th>
                     </tr>
                     <tr>
                       <td style="border:1px solid #000; padding:4px 5px; text-align:left;">Keluasan ruang lantai dalam bilik tidur bagi seorang pekerja</td>
@@ -2717,36 +2871,36 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:10px; font-size:9pt;">
+                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:4px 6px; margin-bottom:9px; font-size:12pt;">
                     BAHAGIAN D : ULASAN PEGAWAI PEMERIKSA
                   </div>
 
-                  <div style="margin-bottom:10px; font-weight:bold;">
+                  <div style="margin-bottom:9px; font-weight:bold; font-size:10pt;">
                     ${kotakTick(syorSokong)} &nbsp; Syor Sokong
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     ${kotakTick(!syorSokong)} &nbsp; Syor Tidak Sokong
                   </div>
 
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:34px;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:24px;">
                     <tr>
-                      <td style="border:1px solid #000; padding:4px 8px; width:62%;">i) Bilangan kapasiti maksimum disyorkan</td>
-                      <td style="border:1px solid #000; padding:4px 8px; text-align:center;">${d.kapasitiDisyorkan}</td>
+                      <td style="border:1px solid #000; padding:5px 6px; width:64%;">i) Bilangan kapasiti maksimum disyorkan</td>
+                      <td style="border:1px solid #000; padding:5px 6px; text-align:center;">${d.kapasitiDisyorkan}</td>
                     </tr>
                     <tr>
-                      <td colspan="2" style="border:1px solid #000; padding:6px 8px; height:96px; vertical-align:top; line-height:1.38;">
-                        <div style="margin-bottom:6px;">ii) Justifikasi kepada bilangan tersebut:</div>
+                      <td colspan="2" style="border:1px solid #000; padding:6px; height:110px; vertical-align:top; line-height:1.3;">
+                        <div style="margin-bottom:16px;">ii) Justifikasi kepada bilangan tersebut:</div>
                         <div>${justifikasiLinesHTML}</div>
                       </td>
                     </tr>
                   </table>
 
-                  <table style="width:86%; margin:0 auto 28px auto; border-collapse:collapse; font-size:8.5pt; position:relative;">
+                  <table style="width:90%; margin:0 auto 22px auto; border-collapse:collapse; font-size:10pt; position:relative;">
                     <tr>
-                      <td style="width:115px; padding:3px 0; position:relative;">
+                      <td style="width:115px; padding:4px 0; position:relative;">
                         Tandatangan
                         ${
                           d.gunaTandatangan
-                            ? `<img src="TT.png" onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/Hafiz6687/MyAduan_New/main/TT.png';" style="position:absolute; top:-18px; left:120px; width:125px; height:auto; mix-blend-mode:multiply;" />`
+                            ? `<img src="TT.png" onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/Hafiz6687/MyAduan_New/main/TT.png';" style="position:absolute; top:-16px; left:120px; width:125px; height:auto; mix-blend-mode:multiply;" />`
                             : ""
                         }
                       </td>
@@ -2754,91 +2908,93 @@ Portal rasmi : jtksm.mohr.gov.my
                       <td style="border-bottom:1px solid #000;">&nbsp;</td>
                     </tr>
                     <tr>
-                      <td style="padding:3px 0;">Nama pegawai</td>
+                      <td style="padding:5px 0 3px 0;">Nama pegawai</td>
                       <td>:</td>
                       <td style="border-bottom:1px solid #000; font-weight:bold;">${namaPegawai}</td>
                     </tr>
                     <tr>
-                      <td style="padding:3px 0;">Jawatan</td>
+                      <td style="padding:5px 0 3px 0;">Jawatan</td>
                       <td>:</td>
                       <td style="border-bottom:1px solid #000; font-weight:bold;">${(d.jawatanPemeriksa || "PEN. PENGARAH TENAGA KERJA").toUpperCase()}</td>
                     </tr>
                     <tr>
-                      <td style="padding:3px 0;">Tarikh</td>
+                      <td style="padding:5px 0 3px 0;">Tarikh</td>
                       <td>:</td>
                       <td style="border-bottom:1px solid #000; font-weight:bold;">${formatTarikhPenuhMY(d.tarikhPemeriksaanIso)}</td>
                     </tr>
                   </table>
 
-                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:10px; font-size:9pt;">
+                  <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:4px 6px; margin-bottom:9px; font-size:12pt;">
                     BAHAGIAN D : ULASAN PPTKK
                   </div>
 
-                  <div style="margin-bottom:10px; font-weight:bold;">
+                  <div style="margin-bottom:9px; font-weight:bold; font-size:10pt;">
                     ${kotakTick(true)} &nbsp; Syor Sokong
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     ${kotakTick(false)} &nbsp; Syor Tidak Sokong
                   </div>
 
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:14px;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:12px;">
                     <tr>
-                      <td style="border:1px solid #000; padding:4px 8px; width:62%;">i) Bilangan kapasiti maksimum disyorkan</td>
-                      <td style="border:1px solid #000; padding:4px 8px;">&nbsp;</td>
+                      <td style="border:1px solid #000; padding:5px 6px; width:64%;">i) Bilangan kapasiti maksimum disyorkan</td>
+                      <td style="border:1px solid #000; padding:5px 6px;">&nbsp;</td>
                     </tr>
                     <tr>
-                      <td colspan="2" style="border:1px solid #000; padding:6px 8px; height:52px; vertical-align:top;">
+                      <td colspan="2" style="border:1px solid #000; padding:6px; height:50px; vertical-align:top;">
                         ii) Justifikasi kepada bilangan tersebut
                       </td>
                     </tr>
                   </table>
 
-                  <div style="font-weight:bold; font-style:italic; margin-bottom:36px;">Ulasan:</div>
+                  <div style="font-weight:bold; font-style:italic; margin-bottom:42px; font-size:10pt;">Ulasan:</div>
 
-                  <table style="width:86%; margin:0 auto; border-collapse:collapse; font-size:8.5pt;">
+                  <table style="width:90%; margin:0 auto; border-collapse:collapse; font-size:10pt;">
                     <tr>
-                      <td style="width:115px; padding:3px 0;">Tandatangan</td>
+                      <td style="width:115px; padding:4px 0;">Tandatangan</td>
                       <td style="width:12px;">:</td>
                       <td style="border-bottom:1px solid #000;">&nbsp;</td>
                     </tr>
                     <tr>
-                      <td style="padding:3px 0;">Nama pegawai</td>
+                      <td style="padding:5px 0 3px 0;">Nama pegawai</td>
                       <td>:</td>
                       <td style="border-bottom:1px solid #000; font-weight:bold;">${(d.namaPptkk || "MOHD FAIZAL BIN MOHAMMAD").toUpperCase()}</td>
                     </tr>
                     <tr>
-                      <td style="padding:3px 0; vertical-align:top;">Jawatan</td>
+                      <td style="padding:5px 0 3px 0; vertical-align:top;">Jawatan</td>
                       <td style="vertical-align:bottom;">:</td>
                       <td style="font-weight:bold;">
-                        <div style="border-bottom:1px solid #000;">KETUA PEJABAT,</div>
-                        <div style="border-bottom:1px solid #000;">${namaPtkRaw}</div>
+                        <div style="border-bottom:1px solid #000; padding-bottom:2px;">KETUA PEJABAT,</div>
+                        <div style="border-bottom:1px solid #000; padding-top:4px;">${namaPtkRaw}</div>
                       </td>
                     </tr>
                     <tr>
-                      <td style="padding:3px 0;">Tarikh</td>
+                      <td style="padding:5px 0 3px 0;">Tarikh</td>
                       <td>:</td>
                       <td style="border-bottom:1px solid #000;">&nbsp;</td>
                     </tr>
                   </table>
                 </td>
-                <!-- KOLUM KANAN MS 4: KOTAK HEADER + GARISAN KIRI & GARISAN PENUTUP BAWAH (SEPERTI ATTACHMENT 7) -->
+                <!-- KOLUM KANAN MS 4 -->
                 <td style="width:26%; vertical-align:top;">
-                  <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+                  <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
-                      <td style="border:1px solid #000; text-align:center; padding:4px 6px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksa</td>
+                      <td style="border:1px solid #000; text-align:center; padding:4px; line-height:1.25;">Catatan Pegawai<br/>Pemeriksa</td>
                     </tr>
                     <tr>
-                      <td style="border-left:1px solid #000; border-bottom:1px solid #000; height:735px; vertical-align:top; padding:6px;">&nbsp;</td>
+                      <td style="border-left:1px solid #000; border-bottom:1px solid #000; height:845px; vertical-align:top; padding:6px;">&nbsp;</td>
                     </tr>
                   </table>
                 </td>
               </tr>
             </table>
           </div>
-          <div style="text-align:center; font-size:9pt; font-weight:bold; color:#64748b;">4 / ${totalPages}</div>
+          <div style="text-align:center; font-size:8.5pt; font-weight:bold; color:#64748b;">4 / ${totalPages}</div>
         </div>
       `;
 
+      // =======================================================================
       // LAMPIRAN 1 (JIKA BILIK > 10)
+      // =======================================================================
       let lampiran1HTML = "";
       if (melimpahLampiran1) {
         const semuaBarisLampiran1 = bilikList
@@ -2846,67 +3002,67 @@ Portal rasmi : jtksm.mohr.gov.my
             const layak = kiraLayakPerBilik(b.saiz);
             return `
               <tr>
-                <td style="border:1px solid #000; padding:4px; text-align:center;">${i + 1}</td>
-                <td style="border:1px solid #000; padding:4px;">${b.nama}</td>
-                <td style="border:1px solid #000; padding:4px; text-align:center;">${Number(b.saiz).toFixed(2)}</td>
-                <td style="border:1px solid #000; padding:4px; text-align:center; font-weight:bold;">${layak}</td>
-                <td style="border:1px solid #000; padding:4px; text-align:center;">${b.penghuni}</td>
-                <td style="border:1px solid #000; padding:4px; text-align:center;">${b.katil}</td>
-                <td style="border:1px solid #000; padding:4px; text-align:center;">${b.tilam}</td>
-                <td style="border:1px solid #000; padding:4px; text-align:center;">${b.almari}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:5px; font-size:8.5pt;">${b.nama}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${Number(b.saiz).toFixed(2)}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-weight:bold; font-size:10pt;">${layak}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${b.penghuni}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${b.katil}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${b.tilam}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${b.almari}</td>
               </tr>
             `;
           })
           .join("");
 
         lampiran1HTML = `
-          <div class="helaian-a4-berasingan" style="font-size: 8.5pt; line-height: 1.3;">
+          <div class="helaian-a4-berasingan" style="font-size: 10pt; line-height: 1.25;">
             <div>
-              <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:9.5pt; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:10pt; margin-bottom:6px;">
                 <span>LAMPIRAN 1 (BORANG AC1-A)</span>
                 <span>No. Permohonan: ${d.noPermohonan}</span>
               </div>
-              <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:8px; text-align:center;">
+              <div style="border:1px solid #000; background:#d9d9d9; font-weight:bold; padding:5px 8px; margin-bottom:8px; text-align:center; font-size:12pt;">
                 SENARAI KESELURUHAN SAIZ KELUASAN LANTAI RUANG TIDUR / BILIK TIDUR & FASILITI SEBENAR
               </div>
-              <div style="margin-bottom:8px; font-size:8pt;">
+              <div style="margin-bottom:8px; font-size:10pt;">
                 <strong>Nama Majikan / Penyedia Penginapan:</strong> ${d.namaSyarikat}<br/>
                 <strong>Alamat Penginapan:</strong> ${d.alamatPenginapan} ${d.poskodPenginapan} ${d.bandarPenginapan}, ${d.negeriPenginapan}<br/>
                 <strong>Kelas Bangunan:</strong> ${d.kelasBangunan} (Formula: Luas Ruang ÷ ${pembahagi.toFixed(1)} m²)
               </div>
 
-              <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+              <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                 <thead>
                   <tr>
-                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:4px; width:40px;">Bil</th>
-                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:4px;">Ruang Tidur</th>
-                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:4px; width:13%;">Saiz Keluasan (m²)</th>
-                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:4px; width:15%;">Bil. Pekerja Boleh Ditempatkan</th>
-                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:4px; width:13%;">Bil. Penghuni Sebenar</th>
-                    <th colspan="3" style="border:1px solid #000; background:#d9d9d9; padding:3px;">Bil. Fasiliti Sebenar</th>
+                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:5px; width:40px; font-size:8pt; font-weight:bold;">Bil</th>
+                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:5px; font-size:8pt; font-weight:bold;">Ruang Tidur</th>
+                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:5px; width:13%; font-size:8pt; font-weight:bold;">Saiz Keluasan (m²)</th>
+                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:5px; width:15%; font-size:8pt; font-weight:bold;">Bil. Pekerja Boleh Ditempatkan</th>
+                    <th rowspan="2" style="border:1px solid #000; background:#d9d9d9; padding:5px; width:13%; font-size:8pt; font-weight:bold;">Bil. Penghuni Sebenar</th>
+                    <th colspan="3" style="border:1px solid #000; background:#d9d9d9; padding:4px; font-size:8pt; font-weight:bold;">Bil. Fasiliti Sebenar</th>
                   </tr>
                   <tr>
-                    <th style="border:1px solid #000; background:#d9d9d9; padding:3px; width:10%;">Katil</th>
-                    <th style="border:1px solid #000; background:#d9d9d9; padding:3px; width:10%;">Tilam</th>
-                    <th style="border:1px solid #000; background:#d9d9d9; padding:3px; width:12%;">Almari Berkunci</th>
+                    <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:10%; font-size:8pt; font-weight:bold;">Katil</th>
+                    <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:10%; font-size:8pt; font-weight:bold;">Tilam</th>
+                    <th style="border:1px solid #000; background:#d9d9d9; padding:4px; width:12%; font-size:8pt; font-weight:bold;">Almari Berkunci</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${semuaBarisLampiran1}
                 </tbody>
                 <tfoot>
-                  <tr style="background:#d9d9d9; font-weight:bold;">
-                    <td colspan="3" style="border:1px solid #000; padding:4px; text-align:right;">JUMLAH KESELURUHAN:</td>
-                    <td style="border:1px solid #000; padding:4px; text-align:center;">${jumLayakSemua}</td>
-                    <td style="border:1px solid #000; padding:4px; text-align:center;">${jumPenghuniSemua}</td>
-                    <td style="border:1px solid #000; padding:4px; text-align:center;">${jumKatilSemua}</td>
-                    <td style="border:1px solid #000; padding:4px; text-align:center;">${jumTilamSemua}</td>
-                    <td style="border:1px solid #000; padding:4px; text-align:center;">${jumAlmariSemua}</td>
+                  <tr style="background:#d9d9d9; font-weight:bold; font-size:10pt;">
+                    <td colspan="3" style="border:1px solid #000; padding:5px; text-align:right;">JUMLAH KESELURUHAN:</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${jumLayakSemua}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${jumPenghuniSemua}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${jumKatilSemua}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${jumTilamSemua}</td>
+                    <td style="border:1px solid #000; padding:5px; text-align:center;">${jumAlmariSemua}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-            <div style="text-align:center; font-size:9pt; font-weight:bold; color:#64748b;">5 / ${totalPages} (LAMPIRAN 1)</div>
+            <div style="text-align:center; font-size:8.5pt; font-weight:bold; color:#64748b;">5 / ${totalPages} (LAMPIRAN 1)</div>
           </div>
         `;
       }
@@ -3054,7 +3210,7 @@ Portal rasmi : jtksm.mohr.gov.my
       const htmlWord = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset='utf-8'><title>Borang AC1-A</title></head>
-        <body style="font-family: Arial, sans-serif; font-size: 8.5pt;">
+        <body style="font-family: Arial; font-size: 10pt;">
           ${elKandungan.innerHTML}
         </body>
         </html>
