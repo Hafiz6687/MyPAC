@@ -482,6 +482,173 @@
     }
 
     /* =======================================================================
+       RESPONSIF MUDAH ALIH (MOBILE PORTRAIT & LANDSCAPE <= 900px)
+       ======================================================================= */
+    @media screen and (max-width: 900px) {
+      body {
+        flex-direction: column;
+      }
+
+      /* Tukar Sidebar kepada Bar Atas Penuh Lebar Skrin */
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        position: static;
+        padding: 14px 14px 12px 14px;
+        border-right: none;
+        border-bottom: 2px solid #6b2737;
+        gap: 6px;
+      }
+
+      .sidebar > div:first-child {
+        margin-bottom: 6px !important;
+      }
+
+      .sidebar-title {
+        font-size: 10px;
+        padding: 3px 6px;
+        margin-bottom: 4px;
+      }
+
+      #namaPegawaiSidebar {
+        padding: 4px 6px !important;
+        font-size: 12.5px !important;
+      }
+
+      /* Jadikan butang menu utama bersebelahan (2 kolum) pada skrin mobile */
+      .sidebar .menu-btn {
+        padding: 9px 10px;
+      }
+
+      /* Sembunyikan info alamat pejabat yang panjang di atas supaya borang tidak tertolak jauh ke bawah */
+      .sidebar .stats {
+        display: none !important;
+      }
+
+      /* Kawasan kandungan utama guna 100% lebar skrin */
+      .main-content {
+        width: 100%;
+        padding: 12px;
+      }
+
+      .status-card {
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+
+      .status-card h1 {
+        font-size: 15.5px;
+      }
+
+      .status-card p {
+        font-size: 12.5px;
+      }
+
+      .form-card {
+        margin-bottom: 14px;
+      }
+
+      .form-card-header {
+        padding: 12px 14px;
+        font-size: 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .form-card-body {
+        padding: 12px;
+      }
+
+      .form-grid-2 {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 5px;
+        margin-bottom: 12px;
+      }
+
+      .form-row > label {
+        text-align: left !important;
+        padding-top: 0 !important;
+        font-size: 12.5px;
+      }
+
+      .form-control {
+        min-height: 38px;
+        font-size: 14px;
+      }
+
+      /* Susunan grid dalaman kad (Bahagian B, Penjana Kelompok, Bahagian C) */
+      #form-pemeriksaan-ac1a .form-card-body > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      #panelInputPukal div[style*="grid-template-columns"] {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+
+      /* Elak kotak input dalam jadual bilik tidur & senarai tugasan mengecil sehingga huruf terpotong */
+      .aduan-table {
+        font-size: 12.5px;
+      }
+
+      .aduan-table th,
+      .aduan-table td {
+        padding: 6px 5px;
+      }
+
+      #tbodyBilikTidur td:nth-child(2) input {
+        min-width: 95px;
+      }
+
+      #tbodyBilikTidur td:nth-child(3) input,
+      #tbodyBilikTidur td:nth-child(4) input,
+      #tbodyBilikTidur td:nth-child(5) input {
+        min-width: 72px;
+      }
+
+      #tbodyBilikTidur td:nth-child(7) input,
+      #tbodyBilikTidur td:nth-child(8) input,
+      #tbodyBilikTidur td:nth-child(9) input,
+      #tbodyBilikTidur td:nth-child(10) input {
+        min-width: 58px;
+      }
+
+      /* Butang Jana & Simpan penuh lebar pada skrin mobile */
+      #btnJanaSimpanAc {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 13.5px;
+      }
+
+      /* Toolbar Preview A4 pada skrin kecil */
+      .preview-toolbar {
+        padding: 10px 12px;
+      }
+
+      .preview-toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .preview-toolbar-actions button {
+        flex: 1;
+        padding: 8px 6px;
+        font-size: 11.5px;
+      }
+
+      .preview-scroll-area {
+        padding: 12px 6px;
+        justify-content: flex-start;
+        overflow-x: auto;
+      }
+    }
+
+    /* =======================================================================
        GAYA PREVIEW A4 & CETAKAN BORANG AC1-A (ARIAL, SAIZ FON RASMI)
        ======================================================================= */
     .preview-overlay {
@@ -1289,8 +1456,8 @@ Portal rasmi : jtksm.mohr.gov.my
     <!-- =================================================================== -->
     <div id="view-senarai-tugasan" style="display: none;">
       <div class="form-card" style="margin-bottom: 0;">
-        <div class="form-card-header" style="justify-content: space-between;">
-          <span>Senarai Tugasan Pemeriksaan Perakuan Penginapan (AC1-A)</span>
+        <div class="form-card-header">
+          <span style="margin-right: auto;">Senarai Tugasan Pemeriksaan Perakuan Penginapan (AC1-A)</span>
           <button type="button" class="btn-primary" style="padding: 5px 12px; font-size: 12px;" onclick="segerakDariCloud()">🔄 Segerak dari Cloud</button>
         </div>
         <div class="form-card-body">
