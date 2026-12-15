@@ -126,6 +126,21 @@
       color: #475569;
     }
 
+    /* Penunjuk Status Penyegerakan Cloud */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: #fdf2f8;
+      color: #831843;
+      border: 1px solid #fbcfe8;
+      margin-top: 8px;
+    }
+
     /* Gaya Borang */
     .form-grid-2 {
       display: grid;
@@ -660,8 +675,13 @@ Portal rasmi : jtksm.mohr.gov.my
 
   <main class="main-content">
     <div class="status-card" id="preview-box">
-      <h1 id="preview-title">PEMERIKSAAN PERAKUAN PENGINAPAN (BORANG AC1-A)</h1>
-      <p id="preview-detail">Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446] | Muka Surat 1 – 4 & Lampiran 1</p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <h1 id="preview-title">PEMERIKSAAN PERAKUAN PENGINAPAN (BORANG AC1-A)</h1>
+          <p id="preview-detail">Akta Standard Minimum Perumahan, Penginapan dan Kemudahan Pekerja 1990 [Akta 446] | Muka Surat 1 – 4 & Lampiran 1</p>
+        </div>
+        <div id="statusSyncCloud" class="sync-pill">☁️ Menyambung ke mysystem-68552...</div>
+      </div>
       <div id="bannerModKemaskini" class="badge-edit-mode">
         <span id="teksModKemaskini">✏️ Sedang mengemaskini rekod tugasan</span>
         <button type="button" class="btn-cancel" style="padding: 4px 10px; font-size: 11.5px;" onclick="batalModKemaskini()">Batal Kemaskini</button>
@@ -1269,7 +1289,10 @@ Portal rasmi : jtksm.mohr.gov.my
     <!-- =================================================================== -->
     <div id="view-senarai-tugasan" style="display: none;">
       <div class="form-card" style="margin-bottom: 0;">
-        <div class="form-card-header">Senarai Tugasan Pemeriksaan Perakuan Penginapan (AC1-A)</div>
+        <div class="form-card-header" style="justify-content: space-between;">
+          <span>Senarai Tugasan Pemeriksaan Perakuan Penginapan (AC1-A)</span>
+          <button type="button" class="btn-primary" style="padding: 5px 12px; font-size: 12px;" onclick="segerakDariCloud()">🔄 Segerak dari Cloud</button>
+        </div>
         <div class="form-card-body">
           <table class="aduan-table" style="margin-top: 0;">
             <thead>
@@ -1305,6 +1328,48 @@ Portal rasmi : jtksm.mohr.gov.my
       <div id="previewKandunganBorangAduan"></div>
     </div>
   </div>
+
+  <!-- =======================================================================
+       FIREBASE SDK (FIRESTORE) UNTUK PROJEK mysystem-68552
+       Sila gantikan apiKey, messagingSenderId & appId dengan nilai sebenar
+       daripada Project Settings -> General -> Your apps dalam mysystem-68552.
+       ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "GANTIKAN_DENGAN_API_KEY_MYSYSTEM_68552",
+      authDomain: "mysystem-68552.firebaseapp.com",
+      projectId: "mysystem-68552",
+      storageBucket: "mysystem-68552.firebasestorage.app",
+      messagingSenderId: "GANTIKAN_DENGAN_SENDER_ID",
+      appId: "GANTIKAN_DENGAN_APP_ID"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      window.db = db;
+      window.fsCollection = collection;
+      window.fsGetDocs = getDocs;
+      window.fsDoc = doc;
+      window.fsSetDoc = setDoc;
+      window.fsGetDoc = getDoc;
+      window.fsDeleteDoc = deleteDoc;
+      window.firebaseReady = true;
+
+      if (typeof window.mulakanSegerakAwalCloud === "function") {
+        window.mulakanSegerakAwalCloud();
+      }
+    } catch (err) {
+      console.warn("Ralat inisialisasi Firebase (mod luar talian localStorage aktif):", err);
+      if (typeof window.kemaskiniStatusCloud === "function") {
+        window.kemaskiniStatusCloud("💾 Mod Luar Talian (localStorage)", "#fef3c7", "#92400e");
+      }
+    }
+  </script>
 
   <script>
     const buttons = document.querySelectorAll(".menu-btn");
@@ -1445,6 +1510,145 @@ Portal rasmi : jtksm.mohr.gov.my
     let namaFailWordSemasa = "Borang_AC1A.doc";
     let indexEditTugasan = -1;
     let indexPaparanTugasan = -1;
+    let timerSegerakProfil = null;
+
+    // =========================================================================
+    // FUNGSI DWI-STORAN: CLOUD FIRESTORE (mysystem-68552) + LOCALSTORAGE
+    // =========================================================================
+    function kemaskiniStatusCloud(teks, bg = "#fdf2f8", color = "#831843") {
+      const el = document.getElementById("statusSyncCloud");
+      if (!el) return;
+      el.textContent = teks;
+      el.style.backgroundColor = bg;
+      el.style.color = color;
+    }
+    window.kemaskiniStatusCloud = kemaskiniStatusCloud;
+
+    function binaSafeDocId(noPermohonan) {
+      const bersih = (noPermohonan || "REKOD_TANPA_NO").trim().replace(/[\/\\.#$\[\]]/g, "_");
+      return bersih || `REKOD_${Date.now()}`;
+    }
+
+    async function simpanRekodKeCloud(rekodTugasan) {
+      if (!window.firebaseReady || !window.db) return;
+      try {
+        kemaskiniStatusCloud("⏳ Menyimpan ke mysystem-68552...", "#e0f2fe", "#075985");
+        const safeId = binaSafeDocId(rekodTugasan.noPermohonan);
+        // Simpan metadata & dataMentah ke Firestore (elak had saiz 1MB dokumen Firestore)
+        const payloadCloud = {
+          noPermohonan: rekodTugasan.noPermohonan,
+          namaSyarikat: rekodTugasan.namaSyarikat,
+          kapasitiDisyorkan: rekodTugasan.kapasitiDisyorkan,
+          syorPemeriksa: rekodTugasan.syorPemeriksa,
+          tarikhPemeriksaan: rekodTugasan.tarikhPemeriksaan,
+          dataMentah: rekodTugasan.dataMentah,
+          dikemaskiniPada: new Date().toISOString()
+        };
+        await window.fsSetDoc(window.fsDoc(window.db, "senaraiTugasanAc", safeId), payloadCloud);
+        kemaskiniStatusCloud("✅ Disimpan (Cloud & localStorage)", "#dcfce7", "#166534");
+      } catch (err) {
+        console.error("Gagal simpan ke Firestore:", err);
+        kemaskiniStatusCloud("⚠️ Disimpan di localStorage (Cloud gagal)", "#fef3c7", "#92400e");
+      }
+    }
+
+    async function hapusRekodDariCloud(noPermohonan) {
+      if (!window.firebaseReady || !window.db) return;
+      try {
+        kemaskiniStatusCloud("⏳ Memadam dari mysystem-68552...", "#e0f2fe", "#075985");
+        const safeId = binaSafeDocId(noPermohonan);
+        await window.fsDeleteDoc(window.fsDoc(window.db, "senaraiTugasanAc", safeId));
+        kemaskiniStatusCloud("✅ Dipadam (Cloud & localStorage)", "#dcfce7", "#166534");
+      } catch (err) {
+        console.error("Gagal padam dari Firestore:", err);
+        kemaskiniStatusCloud("⚠️ Dipadam di localStorage (Cloud gagal)", "#fef3c7", "#92400e");
+      }
+    }
+
+    function simpanProfilSidebarKeCloud() {
+      if (!window.firebaseReady || !window.db) return;
+      clearTimeout(timerSegerakProfil);
+      timerSegerakProfil = setTimeout(async () => {
+        try {
+          const namaPegawai = document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "";
+          const infoPejabat = document.getElementById("infoPejabatSidebar")?.innerHTML || "";
+          await window.fsSetDoc(window.fsDoc(window.db, "tetapanSistemPac", "profilPejabat"), {
+            namaPegawaiSidebar: namaPegawai,
+            infoPejabatSidebar: infoPejabat,
+            dikemaskiniPada: new Date().toISOString()
+          });
+          kemaskiniStatusCloud("✅ Profil & Rekod Disegerak", "#dcfce7", "#166534");
+        } catch (err) {
+          console.error("Gagal simpan profil ke Firestore:", err);
+        }
+      }, 1000);
+    }
+
+    async function segerakDariCloud() {
+      if (!window.firebaseReady || !window.db) {
+        kemaskiniStatusCloud("💾 Mod Luar Talian (localStorage)", "#fef3c7", "#92400e");
+        return;
+      }
+      try {
+        kemaskiniStatusCloud("🔄 Menyegerak dari mysystem-68552...", "#e0f2fe", "#075985");
+
+        // 1. Segerak Profil Pegawai & Pejabat
+        const profilSnap = await window.fsGetDoc(window.fsDoc(window.db, "tetapanSistemPac", "profilPejabat"));
+        if (profilSnap.exists()) {
+          const pData = profilSnap.data();
+          if (pData.namaPegawaiSidebar) {
+            document.getElementById("namaPegawaiSidebar").textContent = pData.namaPegawaiSidebar;
+            localStorage.setItem("myAc1a_namaPegawaiSidebar", pData.namaPegawaiSidebar);
+          }
+          if (pData.infoPejabatSidebar) {
+            document.getElementById("infoPejabatSidebar").innerHTML = pData.infoPejabatSidebar;
+            localStorage.setItem("myAc1a_infoPejabatSidebar", pData.infoPejabatSidebar);
+          }
+        } else {
+          // Muat naik profil localStorage sedia ada jika Cloud masih kosong
+          simpanProfilSidebarKeCloud();
+        }
+
+        // 2. Segerak Senarai Tugasan (Gabung Cloud + localStorage)
+        const querySnap = await window.fsGetDocs(window.fsCollection(window.db, "senaraiTugasanAc"));
+        const mapTugasan = new Map();
+
+        // Masukkan rekod localStorage dahulu sebagai asas
+        senaraiTugasanAc.forEach((item) => {
+          mapTugasan.set(binaSafeDocId(item.noPermohonan), item);
+        });
+
+        // Kemaskini / tambah rekod daripada Cloud Firestore
+        querySnap.forEach((docSnap) => {
+          const cData = docSnap.data();
+          const safeId = docSnap.id;
+          const sediaAda = mapTugasan.get(safeId);
+          const htmlSedia = cData.dataMentah
+            ? binaHtmlDokumenDariData(cData.dataMentah)
+            : (sediaAda?.htmlDokumen || "");
+
+          mapTugasan.set(safeId, {
+            noPermohonan: cData.noPermohonan,
+            namaSyarikat: cData.namaSyarikat,
+            kapasitiDisyorkan: cData.kapasitiDisyorkan,
+            syorPemeriksa: cData.syorPemeriksa,
+            tarikhPemeriksaan: cData.tarikhPemeriksaan,
+            htmlDokumen: htmlSedia,
+            dataMentah: cData.dataMentah || sediaAda?.dataMentah || null
+          });
+        });
+
+        senaraiTugasanAc = Array.from(mapTugasan.values());
+        localStorage.setItem("myAc1a_senaraiTugasan", JSON.stringify(senaraiTugasanAc));
+        renderSenaraiTugasan();
+
+        kemaskiniStatusCloud(`✅ Segerak Aktif (${senaraiTugasanAc.length} rekod)`, "#dcfce7", "#166534");
+      } catch (err) {
+        console.error("Ralat segerak dari Cloud:", err);
+        kemaskiniStatusCloud("⚠️ Gagal segerak Cloud (Guna localStorage)", "#fef3c7", "#92400e");
+      }
+    }
+    window.mulakanSegerakAwalCloud = segerakDariCloud;
 
     document.addEventListener("DOMContentLoaded", () => {
       const now = new Date();
@@ -1461,13 +1665,19 @@ Portal rasmi : jtksm.mohr.gov.my
       kemaskiniKiraanKapasitiDanJustifikasi(true);
       renderSenaraiTugasan();
       muatkanProfilSidebar();
+
+      if (window.firebaseReady) {
+        segerakDariCloud();
+      }
     });
 
     function simpanNamaPegawaiSidebar(el) {
       localStorage.setItem("myAc1a_namaPegawaiSidebar", el.textContent.trim());
+      simpanProfilSidebarKeCloud();
     }
     function simpanInfoPejabatSidebar(el) {
       localStorage.setItem("myAc1a_infoPejabatSidebar", el.innerHTML);
+      simpanProfilSidebarKeCloud();
     }
     function muatkanProfilSidebar() {
       const n = localStorage.getItem("myAc1a_namaPegawaiSidebar");
@@ -1593,7 +1803,6 @@ Portal rasmi : jtksm.mohr.gov.my
         senaraiBilikTidur = [];
       }
 
-      // Format ringkas B=Blok, T=Tingkat, U=Unit (cth: Blok 1, Tingkat 1, Unit 1 -> B1 T1 U1)
       const ringkasKod = (huruf, val) => {
         const v = (val || "").trim();
         if (!v) return "";
@@ -1660,8 +1869,8 @@ Portal rasmi : jtksm.mohr.gov.my
       }
     }
 
-    function kiraLayakPerBilik(saiz) {
-      const kelas = document.querySelector('input[name="acKelasBangunan"]:checked')?.value || "Bukan Berbentuk Dormitori";
+    function kiraLayakPerBilik(saiz, kelasOverride = null) {
+      const kelas = kelasOverride || document.querySelector('input[name="acKelasBangunan"]:checked')?.value || "Bukan Berbentuk Dormitori";
       const pembahagi = kelas === "Berbentuk Dormitori" ? 3.0 : 3.6;
       const s = parseFloat(saiz) || 0;
       return s > 0 ? Math.floor(s / pembahagi) : 0;
@@ -1892,7 +2101,6 @@ Portal rasmi : jtksm.mohr.gov.my
       return `<span style="display:inline-block; width:19px; height:16px; border:1px solid #000000; text-align:center; line-height:15px; font-weight:bold; font-size:10pt; vertical-align:middle; background:#ffffff;">${isChecked ? "√" : "&nbsp;"}</span>`;
     }
 
-    // Kotak Digit Tarikh Seragam (Menyentuh Penuh Atas & Bawah Kotak Keliling)
     function kotakDigitTarikhHTML(iso) {
       let d = "  ", m = "  ", y = "    ";
       if (iso && iso.includes("-")) {
@@ -2124,10 +2332,9 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     // =========================================================================
-    // PENJANAAN DOKUMEN CETAKAN A4
+    // PENJANAAN HTML DOKUMEN A4 (BOLEH DIJANA SEMULA DARI DATA MENTAH CLOUD)
     // =========================================================================
-    function janaPreviewAc1a() {
-      const d = kumpulDataAc1a();
+    function binaHtmlDokumenDariData(d) {
       const namaPegawai = (document.getElementById("namaPegawaiSidebar")?.textContent.trim() || "MOHAMAD HAFIZ BIN ABU BAKAR").toUpperCase();
       const elInfoPejabat = document.getElementById("infoPejabatSidebar");
       const barisPejabat = elInfoPejabat ? elInfoPejabat.innerText.split("\n").map((s) => s.trim()).filter(Boolean) : [];
@@ -2155,14 +2362,13 @@ Portal rasmi : jtksm.mohr.gov.my
         <div style="text-align:right; font-weight:bold; font-style:italic; font-size:8.5pt; color:#64748b; margin-bottom:2px;">AC1-A</div>
       `;
 
-      // =======================================================================
       // MUKA SURAT 1
-      // =======================================================================
       const katPenyedia = d.kategoriPemohon === "Penyedia Penginapan Berpusat";
+      const wakilListSafe = Array.isArray(d.wakilList) ? d.wakilList : [];
       const wakilRows = [];
-      const bilWakil = Math.max(2, d.wakilList.length);
+      const bilWakil = Math.max(2, wakilListSafe.length);
       for (let i = 0; i < bilWakil; i++) {
-        const w = d.wakilList[i];
+        const w = wakilListSafe[i];
         wakilRows.push(`
           <tr>
             <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${w && w.nama ? i + 1 : "&nbsp;"}</td>
@@ -2183,7 +2389,6 @@ Portal rasmi : jtksm.mohr.gov.my
               <div style="font-size:10pt; font-weight:bold;">AKTA STANDARD MINIMUM PERUMAHAN, PENGINAPAN DAN KEMUDAHAN PEKERJA 1990 [ AKTA 446]</div>
             </div>
 
-            <!-- JADUAL UNTUK KEGUNAAN PEJABAT -->
             <table style="width:100%; border-collapse:collapse; margin-bottom:18px; font-size:10pt; table-layout:fixed;">
               <colgroup>
                 <col style="width:23%;" />
@@ -2216,7 +2421,6 @@ Portal rasmi : jtksm.mohr.gov.my
               </tr>
             </table>
 
-            <!-- KANDUNGAN UTAMA MS 1 -->
             <table style="width:100%; border-collapse:collapse; font-size:10pt; table-layout:fixed;">
               <colgroup>
                 <col style="width:74%;" />
@@ -2255,7 +2459,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <!-- BARIS b)/c), d)/e), h)/i), j), k) -->
                   <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:6px;">
                     <tr>
                       <td style="width:24px; padding:4px 0;">b)</td>
@@ -2281,7 +2484,6 @@ Portal rasmi : jtksm.mohr.gov.my
                             <col style="width:50%;" />
                           </colgroup>
                           <tr>
-                            <!-- GABUNGAN CARD 1 & 2: h) No. SSM -->
                             <td style="vertical-align:top; padding-right:10px;">
                               <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                                 <tr>
@@ -2291,7 +2493,6 @@ Portal rasmi : jtksm.mohr.gov.my
                                 </tr>
                               </table>
                             </td>
-                            <!-- GABUNGAN CARD 3 & 4: i) Syer -->
                             <td style="vertical-align:top; padding-left:4px;">
                               <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                                 <tr>
@@ -2320,7 +2521,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <!-- JADUAL k) WAKIL YANG DITEMUDUGA -->
                   <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:20px;">
                     <tr>
                       <th style="border:1px solid #000; padding:4px 5px; width:36px; text-align:left; font-size:10pt;">Bil</th>
@@ -2372,7 +2572,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
                 </td>
-                <!-- KOLUM KANAN MS 1 -->
                 <td style="vertical-align:top;">
                   <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
@@ -2390,9 +2589,7 @@ Portal rasmi : jtksm.mohr.gov.my
         </div>
       `;
 
-      // =======================================================================
       // MUKA SURAT 2
-      // =======================================================================
       const jb = d.jenisBangunan || {};
       const selJb = (label, obj, labelWidthPx) => `
         <td style="width:33.3%; vertical-align:top; padding:5px 2px; font-size:10pt;">
@@ -2457,7 +2654,7 @@ Portal rasmi : jtksm.mohr.gov.my
         for (let i = 0; i < 11; i++) {
           const b = bilikList[i];
           if (b) {
-            const layak = kiraLayakPerBilik(b.saiz);
+            const layak = kiraLayakPerBilik(b.saiz, d.kelasBangunan);
             barisGabunganMs2.push(`
               <tr style="height:24px;">
                 <td style="border:1px solid #000; padding:2px 3px; text-align:center; font-size:8.5pt; line-height:1.15; vertical-align:middle;">${formatNamaBilik2Baris(b.nama)}</td>
@@ -2494,7 +2691,6 @@ Portal rasmi : jtksm.mohr.gov.my
             <table style="width:100%; border-collapse:collapse; font-size:10pt;">
               <tr>
                 <td style="width:74%; vertical-align:top; padding-right:10px;">
-                  <!-- c) Jenis Bangunan -->
                   <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">c)</td>
@@ -2536,7 +2732,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <!-- d) Pemilikan Bangunan -->
                   <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">d)</td>
@@ -2551,7 +2746,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <!-- e) Bilangan pekerja sedia ada -->
                   <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">e)</td>
@@ -2581,7 +2775,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
 
-                  <!-- f) Saiz keluasan lantai -->
                   <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
                       <td style="width:24px; vertical-align:top;">f)</td>
@@ -2618,7 +2811,6 @@ Portal rasmi : jtksm.mohr.gov.my
                           </tr>
                         </table>
 
-                        <!-- JADUAL KIRI & KANAN DALAM SATU TABLE BERKONGSI BARIS (<tr>) SAMA -->
                         <table style="width:100%; border-collapse:collapse; text-align:center; font-size:10pt; table-layout:fixed;">
                           <colgroup>
                             <col style="width:15.2%;" />
@@ -2662,7 +2854,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
                 </td>
-                <!-- KOLUM KANAN MS 2 -->
                 <td style="width:26%; vertical-align:top;">
                   <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
@@ -2680,9 +2871,7 @@ Portal rasmi : jtksm.mohr.gov.my
         </div>
       `;
 
-      // =======================================================================
       // MUKA SURAT 3
-      // =======================================================================
       const binaBarisKemudahan = (list, statusArr) =>
         list
           .map(
@@ -2697,30 +2886,34 @@ Portal rasmi : jtksm.mohr.gov.my
           )
           .join("");
 
+      const kemA = d.kemA || [true, true, true];
+      const kemB = d.kemB || Array(12).fill(true);
+      const kemC = d.kemC || Array(8).fill(false);
+
       const kemARows = `
         <tr>
           <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:28px; font-size:10pt;">1.</td>
           <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Katil berukuran tidak kurang 1.7 meter persegi.</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${d.kemA[0] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${!d.kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; width:50px; font-size:10pt;">${!kemA[0] ? "√" : "&nbsp;"}</td>
         </tr>
         <tr>
           <td style="border:1px solid #000; padding:2.5px 4px; font-size:10pt;">&nbsp;</td>
           <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Katil bertingkat dengan ruang antara dua katil tidak kurang daripada 0.7 meter persegi).</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${d.kemA[0] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!d.kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${kemA[0] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!kemA[0] ? "√" : "&nbsp;"}</td>
         </tr>
         <tr>
           <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">2.</td>
           <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Tilam dengan ketebalan tidak kurang daripada 4 inci, bantal dan selimut.</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${d.kemA[1] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!d.kemA[1] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${kemA[1] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!kemA[1] ? "√" : "&nbsp;"}</td>
         </tr>
         <tr>
           <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">3.</td>
           <td style="border:1px solid #000; padding:2.5px 5px; font-size:10pt; line-height:1.15;">Almari berkunci berukuran tidak kurang daripada 0.35 meter panjang, 0.35 meter lebar dan 0.9 meter tinggi.</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${d.kemA[2] ? "√" : "&nbsp;"}</td>
-          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!d.kemA[2] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${kemA[2] ? "√" : "&nbsp;"}</td>
+          <td style="border:1px solid #000; padding:2.5px 4px; text-align:center; font-size:10pt;">${!kemA[2] ? "√" : "&nbsp;"}</td>
         </tr>
       `;
 
@@ -2799,12 +2992,11 @@ Portal rasmi : jtksm.mohr.gov.my
                         <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Ada (√)</th>
                         <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Tiada (√)</th>
                       </tr>
-                      ${binaBarisKemudahan(SENARAI_KEMUDAHAN_B, d.kemB)}
+                      ${binaBarisKemudahan(SENARAI_KEMUDAHAN_B, kemB)}
                     </table>
                   </div>
                 </td>
 
-                <!-- KOLUM KANAN BAHAGIAN ATAS (GARISAN MENEGAK PENUH 100% TANPA TERPUTUS) -->
                 <td style="width:26%; vertical-align:top; border-left:1px solid #000; padding:0;">
                   <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
@@ -2819,7 +3011,6 @@ Portal rasmi : jtksm.mohr.gov.my
                 </td>
               </tr>
 
-              <!-- BARIS SEBARIS TEPAT: c) KEMUDAHAN-KEMUDAHAN LAIN & Lain-lain kemudahan : -->
               <tr>
                 <td style="width:74%; vertical-align:top; padding-right:10px;">
                   <div style="margin-bottom:4px; font-size:10pt;">c) &nbsp;&nbsp; Kemudahan-Kemudahan Lain Yang Disediakan (Jika ada) :</div>
@@ -2830,7 +3021,7 @@ Portal rasmi : jtksm.mohr.gov.my
                       <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Ada (√)</th>
                       <th style="border:1px solid #000; padding:3px; width:50px; font-size:10pt; font-weight:bold;">Tiada (√)</th>
                     </tr>
-                    ${binaBarisKemudahan(SENARAI_KEMUDAHAN_C, d.kemC)}
+                    ${binaBarisKemudahan(SENARAI_KEMUDAHAN_C, kemC)}
                   </table>
                 </td>
                 <td style="width:26%; vertical-align:top; border-left:1px solid #000; padding:0 5px 5px 5px; font-size:10pt; line-height:1.25;">
@@ -2843,9 +3034,7 @@ Portal rasmi : jtksm.mohr.gov.my
         </div>
       `;
 
-      // =======================================================================
       // MUKA SURAT 4
-      // =======================================================================
       const justifikasiLinesHTML = (d.justifikasiTeks || "").trim().split(/\r?\n/).join("<br/>");
       const syorSokong = d.syorPemeriksa === "Syor Sokong";
 
@@ -2980,7 +3169,6 @@ Portal rasmi : jtksm.mohr.gov.my
                     </tr>
                   </table>
                 </td>
-                <!-- KOLUM KANAN MS 4 -->
                 <td style="width:26%; vertical-align:top;">
                   <table style="width:100%; border-collapse:collapse; font-size:10pt;">
                     <tr>
@@ -2998,14 +3186,12 @@ Portal rasmi : jtksm.mohr.gov.my
         </div>
       `;
 
-      // =======================================================================
       // LAMPIRAN 1 (JIKA BILIK > 10)
-      // =======================================================================
       let lampiran1HTML = "";
       if (melimpahLampiran1) {
         const semuaBarisLampiran1 = bilikList
           .map((b, i) => {
-            const layak = kiraLayakPerBilik(b.saiz);
+            const layak = kiraLayakPerBilik(b.saiz, d.kelasBangunan);
             return `
               <tr>
                 <td style="border:1px solid #000; padding:5px; text-align:center; font-size:10pt;">${i + 1}</td>
@@ -3073,7 +3259,7 @@ Portal rasmi : jtksm.mohr.gov.my
         `;
       }
 
-      const gabunganHTML = `
+      return `
         <div class="kertas-borang-aduan">
           ${ms1HTML}
           ${ms2HTML}
@@ -3082,6 +3268,14 @@ Portal rasmi : jtksm.mohr.gov.my
           ${lampiran1HTML}
         </div>
       `;
+    }
+
+    // =========================================================================
+    // PENJANAAN & PENYIMPANAN DWI-STORAN (LOCALSTORAGE + FIRESTORE)
+    // =========================================================================
+    function janaPreviewAc1a() {
+      const d = kumpulDataAc1a();
+      const gabunganHTML = binaHtmlDokumenDariData(d);
 
       const rekodTugasan = {
         noPermohonan: d.noPermohonan,
@@ -3108,8 +3302,13 @@ Portal rasmi : jtksm.mohr.gov.my
       }
 
       batalModKemaskini();
+
+      // 1. Simpan ke localStorage (pantas & luar talian)
       localStorage.setItem("myAc1a_senaraiTugasan", JSON.stringify(senaraiTugasanAc));
       renderSenaraiTugasan();
+
+      // 2. Simpan ke Cloud Firestore (mysystem-68552)
+      simpanRekodKeCloud(rekodTugasan);
 
       namaFailWordSemasa = `Borang_AC1A_${d.noPermohonan.replace(/\//g, "_")}.doc`;
       document.getElementById("previewModalTajuk").textContent = `📄 Preview Borang AC1-A (${d.noPermohonan})`;
@@ -3151,10 +3350,15 @@ Portal rasmi : jtksm.mohr.gov.my
       const item = senaraiTugasanAc[index];
       if (!item) return;
       indexPaparanTugasan = index;
+
+      // Jika htmlDokumen tiada (contohnya ditarik dari Cloud), jana semula daripada dataMentah
+      const htmlUntukPapar = item.htmlDokumen || (item.dataMentah ? binaHtmlDokumenDariData(item.dataMentah) : "");
+      item.htmlDokumen = htmlUntukPapar;
+
       namaFailWordSemasa = `Borang_AC1A_${item.noPermohonan.replace(/\//g, "_")}.doc`;
       document.getElementById("previewModalTajuk").textContent = `📄 Preview Tugasan (${item.noPermohonan})`;
-      document.getElementById("previewKandunganBorangAduan").innerHTML = item.htmlDokumen;
-      document.getElementById("printAreaBorangAduan").innerHTML = item.htmlDokumen;
+      document.getElementById("previewKandunganBorangAduan").innerHTML = htmlUntukPapar;
+      document.getElementById("printAreaBorangAduan").innerHTML = htmlUntukPapar;
       document.getElementById("modalPreviewBorangAduan").style.display = "flex";
     }
 
@@ -3201,11 +3405,19 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     function hapusTugasanAc(index) {
-      if (confirm("Adakah anda pasti ingin memadam rekod tugasan ini?")) {
+      if (confirm("Adakah anda pasti ingin memadam rekod tugasan ini (dari pelayar & Cloud)?")) {
+        const rekodPadam = senaraiTugasanAc[index];
         if (indexEditTugasan === index) batalModKemaskini();
         senaraiTugasanAc.splice(index, 1);
+
+        // 1. Padam dari localStorage
         localStorage.setItem("myAc1a_senaraiTugasan", JSON.stringify(senaraiTugasanAc));
         renderSenaraiTugasan();
+
+        // 2. Padam dari Cloud Firestore
+        if (rekodPadam?.noPermohonan) {
+          hapusRekodDariCloud(rekodPadam.noPermohonan);
+        }
       }
     }
 
