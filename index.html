@@ -791,6 +791,31 @@
         font-size: 14px;
         cursor: pointer;
       }
+
+      /* Bar Ringkasan & Kawalan Auto-Sembunyi Jenis Bangunan pada Mobile */
+      #barRingkasanJenisBangunanMobile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #fdf2f8;
+        border: 1px solid #fbcfe8;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        font-size: 12.5px;
+        color: #831843;
+      }
+
+      .jenis-bangunan-grid.mobile-tersembunyi {
+        display: none !important;
+      }
+    }
+
+    @media screen and (min-width: 901px) {
+      #barRingkasanJenisBangunanMobile {
+        display: none !important;
+      }
     }
 
     /* =======================================================================
@@ -1209,7 +1234,11 @@ Portal rasmi : jtksm.mohr.gov.my
             <div class="sub-panel-card">
               <div>
                 <div class="sub-tajuk-b" style="margin-bottom: 8px;">c) Jenis Bangunan Yang Digunakan (Tandakan & nyatakan Bilangan Unit):</div>
-                <div class="jenis-bangunan-grid" style="margin-bottom: 14px;">
+                <div id="barRingkasanJenisBangunanMobile">
+                  <span id="teksRingkasanJenisBangunanMobile" style="font-weight: 600;">Belum dipilih</span>
+                  <button type="button" id="btnTogolJenisBangunanMobile" class="btn-primary" style="padding: 5px 10px; font-size: 11.5px; white-space: nowrap;" onclick="togolPaparanJenisBangunanMobile()">▾ Buka Pilihan</button>
+                </div>
+                <div id="gridJenisBangunan" class="jenis-bangunan-grid" style="margin-bottom: 14px;">
                   <div class="jb-box">
                     <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; margin-bottom:5px; cursor:pointer;">
                       <input type="checkbox" id="jbRumahTeres" style="accent-color:#be185d;" /> Rumah Teres
@@ -3844,6 +3873,101 @@ Portal rasmi : jtksm.mohr.gov.my
           tutupFloatingBar();
         }
       });
+    })();
+
+    // =========================================================================
+    // AUTO-BUKA (JIKA BELUM PILIH) & AUTO-SEMBUNYI (JIKA DAH PILIH) DI MOBILE
+    // =========================================================================
+    let jenisBangunanDibukaManual = false;
+
+    function togolPaparanJenisBangunanMobile() {
+      const grid = document.getElementById("gridJenisBangunan");
+      const btn = document.getElementById("btnTogolJenisBangunanMobile");
+      if (!grid || !btn) return;
+      const sedangSembunyi = grid.classList.contains("mobile-tersembunyi");
+      if (sedangSembunyi) {
+        grid.classList.remove("mobile-tersembunyi");
+        jenisBangunanDibukaManual = true;
+        btn.textContent = "▲ Sembunyi";
+      } else {
+        grid.classList.add("mobile-tersembunyi");
+        jenisBangunanDibukaManual = false;
+        btn.textContent = "▾ Buka / Tukar";
+      }
+    }
+
+    function kemaskiniStatusJenisBangunanMobile(paksaAutoTutup = false) {
+      const grid = document.getElementById("gridJenisBangunan");
+      const teksEl = document.getElementById("teksRingkasanJenisBangunanMobile");
+      const btn = document.getElementById("btnTogolJenisBangunanMobile");
+      if (!grid || !teksEl || !btn) return;
+
+      const senarai = [
+        { chk: "jbRumahTeres", unit: "jbRumahTeresUnit", nama: "Rumah Teres" },
+        { chk: "jbRumahKampung", unit: "jbRumahKampungUnit", nama: "Rumah Kampung" },
+        { chk: "jbRumahKedai", unit: "jbRumahKedaiUnit", nama: "Rumah Kedai" },
+        { chk: "jbTownHouse", unit: "jbTownHouseUnit", nama: "Town House" },
+        { chk: "jbBanglo", unit: "jbBangloUnit", nama: "Banglo" },
+        { chk: "jbSofo", unit: "jbSofoUnit", nama: "SoFo/SoHo" },
+        { chk: "jbPangsapuri", unit: "jbPangsapuriUnit", nama: "Pangsapuri" },
+        { chk: "jbKabin", unit: "jbKabinUnit", nama: "Kabin / Kongsi" },
+        { chk: "jbLain", unit: "jbLainUnit", nama: "Lain-lain", teks: "jbLainTeks" }
+      ];
+
+      const dipilih = [];
+      senarai.forEach((item) => {
+        const elChk = document.getElementById(item.chk);
+        if (elChk && elChk.checked) {
+          const u = document.getElementById(item.unit)?.value.trim();
+          const label = item.teks ? (document.getElementById(item.teks)?.value.trim() || item.nama) : item.nama;
+          dipilih.push(u ? `${label} (${u} unit)` : label);
+        }
+      });
+
+      if (dipilih.length > 0) {
+        teksEl.textContent = `✅ Dipilih: ${dipilih.join(", ")}`;
+        if (paksaAutoTutup || !jenisBangunanDibukaManual) {
+          grid.classList.add("mobile-tersembunyi");
+          jenisBangunanDibukaManual = false;
+          btn.textContent = "▾ Buka / Tukar";
+        } else {
+          btn.textContent = "▲ Sembunyi";
+        }
+      } else {
+        teksEl.textContent = "⚠️ Sila pilih jenis bangunan di bawah:";
+        grid.classList.remove("mobile-tersembunyi");
+        btn.textContent = "▲ Sembunyi";
+      }
+    }
+
+    (function pasangPendengarJenisBangunanMobile() {
+      const grid = document.getElementById("gridJenisBangunan");
+      if (!grid) return;
+
+      grid.addEventListener("change", (e) => {
+        if (e.target && e.target.type === "checkbox") {
+          // Apabila user baru tick/untick, biar terbuka dahulu supaya sempat isi Bil. Unit
+          jenisBangunanDibukaManual = true;
+          kemaskiniStatusJenisBangunanMobile(false);
+        }
+      });
+
+      grid.addEventListener("input", () => {
+        kemaskiniStatusJenisBangunanMobile(false);
+      });
+
+      // Pantau apabila mod Kemaskini memuatkan rekod lama (checkbox berubah secara programatik)
+      const asalPulihkan = window.pulihkanDataKeBorangAc1a;
+      if (typeof asalPulihkan === "function") {
+        window.pulihkanDataKeBorangAc1a = function (d) {
+          asalPulihkan(d);
+          jenisBangunanDibukaManual = false;
+          kemaskiniStatusJenisBangunanMobile(true);
+        };
+      }
+
+      // Jalankan semakan awal semasa halaman dibuka
+      setTimeout(() => kemaskiniStatusJenisBangunanMobile(true), 50);
     })();
   </script>
 </body>
