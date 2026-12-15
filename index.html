@@ -700,7 +700,7 @@
     }
 
     /* =======================================================================
-       FLOATING INPUT OVERLAY KHUSUS MOD MOBILE (<= 900px)
+       POP-UP INPUT TERAPUNG DENGAN LATAR BLUR KHUSUS MOD MOBILE (<= 900px)
        ======================================================================= */
     #mobileFloatingInputBar {
       display: none;
@@ -709,57 +709,73 @@
     @media screen and (max-width: 900px) {
       #mobileFloatingInputBar.aktif {
         display: flex;
-        flex-direction: column;
-        gap: 8px;
+        align-items: flex-start;
+        justify-content: center;
         position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
+        inset: 0;
         z-index: 9999;
+        padding: 22vh 16px 16px 16px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      #mobileFloatingInputBar .mfi-card {
+        width: 100%;
+        max-width: 480px;
         background: #4c1d28;
         color: #ffffff;
-        padding: 12px 14px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-        border-bottom: 2px solid #f472b6;
+        padding: 16px;
+        border-radius: 14px;
+        border: 2px solid #f472b6;
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        animation: mfiPopIn 0.16s ease-out;
+      }
+
+      @keyframes mfiPopIn {
+        from { transform: scale(0.94); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
       }
 
       #mobileFloatingInputBar .mfi-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
         color: #fbcfe8;
       }
 
       #mobileFloatingInputBar .mfi-body {
         display: flex;
-        gap: 8px;
-        align-items: center;
+        flex-direction: column;
+        gap: 10px;
       }
 
       #mobileFloatingInputInput {
-        flex: 1;
         width: 100%;
-        padding: 10px 12px;
-        font-size: 15px;
+        padding: 12px 14px;
+        font-size: 16px;
         font-weight: 600;
         color: #1e293b;
         background: #ffffff;
         border: 2px solid #f472b6;
-        border-radius: 8px;
+        border-radius: 10px;
         outline: none;
       }
 
       #mobileFloatingInputSelesai {
+        width: 100%;
         background: #db2777;
         color: #ffffff;
         border: none;
-        padding: 10px 14px;
-        border-radius: 8px;
+        padding: 11px 16px;
+        border-radius: 10px;
         font-weight: 700;
-        font-size: 13px;
-        white-space: nowrap;
+        font-size: 14px;
         cursor: pointer;
       }
     }
@@ -3728,22 +3744,24 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     // =========================================================================
-    // FLOATING INPUT BAR UNTUK MOD MOBILE (PAPAR PENUH MEDAN TEKS SEMASA TAIP)
+    // POP-UP INPUT TERAPUNG DENGAN LATAR BLUR UNTUK MOD MOBILE (<= 900px)
     // =========================================================================
     (function pasangMobileFloatingInput() {
-      const bar = document.createElement("div");
-      bar.id = "mobileFloatingInputBar";
-      bar.innerHTML = `
-        <div class="mfi-header">
-          <span id="mfiLabel">✏️ Edit Medan</span>
-          <span style="font-size:11px; opacity:0.85;">Paparan Penuh Mobile</span>
-        </div>
-        <div class="mfi-body">
-          <input type="text" id="mobileFloatingInputInput" autocomplete="off" />
-          <button type="button" id="mobileFloatingInputSelesai">✓ Selesai</button>
+      const overlay = document.createElement("div");
+      overlay.id = "mobileFloatingInputBar";
+      overlay.innerHTML = `
+        <div class="mfi-card">
+          <div class="mfi-header">
+            <span id="mfiLabel">✏️ Edit Medan</span>
+            <span style="font-size:11px; opacity:0.85;">Paparan Fokus</span>
+          </div>
+          <div class="mfi-body">
+            <input type="text" id="mobileFloatingInputInput" autocomplete="off" />
+            <button type="button" id="mobileFloatingInputSelesai">✓ Selesai</button>
+          </div>
         </div>
       `;
-      document.body.appendChild(bar);
+      document.body.appendChild(overlay);
 
       const floatInput = document.getElementById("mobileFloatingInputInput");
       const floatLabel = document.getElementById("mfiLabel");
@@ -3757,7 +3775,7 @@ Portal rasmi : jtksm.mohr.gov.my
           const lbl = row.querySelector("label");
           if (lbl) return `✏️ ${lbl.textContent.replace("*", "").trim()}`;
         }
-        return "✏️ Edit Teks";
+        return "✏️ Edit Medan";
       }
 
       document.addEventListener("focusin", (e) => {
@@ -3765,7 +3783,6 @@ Portal rasmi : jtksm.mohr.gov.my
         const el = e.target;
         if (!el || el.id === "mobileFloatingInputInput") return;
 
-        // Aktifkan hanya untuk input teks/emel/nombor biasa (kecuali tarikh, radio, checkbox)
         const jenisSah = ["text", "email", "number", "tel"];
         if (el.tagName === "INPUT" && jenisSah.includes((el.type || "text").toLowerCase()) && !el.readOnly && !el.disabled) {
           targetAsal = el;
@@ -3774,7 +3791,7 @@ Portal rasmi : jtksm.mohr.gov.my
           floatInput.step = el.step || "";
           floatInput.placeholder = el.placeholder || "";
           floatInput.value = el.value;
-          bar.classList.add("aktif");
+          overlay.classList.add("aktif");
 
           setTimeout(() => {
             floatInput.focus();
@@ -3789,15 +3806,21 @@ Portal rasmi : jtksm.mohr.gov.my
       floatInput.addEventListener("input", () => {
         if (!targetAsal) return;
         targetAsal.value = floatInput.value;
-        // Cetuskan event 'input' pada kotak asal supaya kiraan & array data dikemas kini serta-merta
         targetAsal.dispatchEvent(new Event("input", { bubbles: true }));
       });
 
       function tutupFloatingBar() {
-        bar.classList.remove("aktif");
+        overlay.classList.remove("aktif");
         targetAsal = null;
         floatInput.blur();
       }
+
+      // Klik pada kawasan latar belakang kabur di luar kad juga akan menutup pop-up
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) {
+          tutupFloatingBar();
+        }
+      });
 
       btnSelesai.addEventListener("click", tutupFloatingBar);
       floatInput.addEventListener("keydown", (e) => {
