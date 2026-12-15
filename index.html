@@ -757,14 +757,19 @@
 
       #mobileFloatingInputInput {
         width: 100%;
+        min-height: 82px;
         padding: 12px 14px;
         font-size: 16px;
         font-weight: 600;
+        line-height: 1.45;
         color: #1e293b;
         background: #ffffff;
         border: 2px solid #f472b6;
         border-radius: 10px;
         outline: none;
+        resize: none;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
       }
 
       #mobileFloatingInputSelesai {
@@ -3744,7 +3749,7 @@ Portal rasmi : jtksm.mohr.gov.my
     }
 
     // =========================================================================
-    // POP-UP INPUT TERAPUNG DENGAN LATAR BLUR UNTUK MOD MOBILE (<= 900px)
+    // POP-UP INPUT TERAPUNG BERBILANG BARIS (PAPARAN PENUH) UNTUK MOBILE (<= 900px)
     // =========================================================================
     (function pasangMobileFloatingInput() {
       const overlay = document.createElement("div");
@@ -3753,10 +3758,10 @@ Portal rasmi : jtksm.mohr.gov.my
         <div class="mfi-card">
           <div class="mfi-header">
             <span id="mfiLabel">✏️ Edit Medan</span>
-            <span style="font-size:11px; opacity:0.85;">Paparan Fokus</span>
+            <span style="font-size:11px; opacity:0.85;">Paparan Penuh</span>
           </div>
           <div class="mfi-body">
-            <input type="text" id="mobileFloatingInputInput" autocomplete="off" />
+            <textarea id="mobileFloatingInputInput" rows="3" autocomplete="off"></textarea>
             <button type="button" id="mobileFloatingInputSelesai">✓ Selesai</button>
           </div>
         </div>
@@ -3769,13 +3774,17 @@ Portal rasmi : jtksm.mohr.gov.my
       let targetAsal = null;
 
       function kesanLabelMedan(el) {
-        if (el.placeholder) return `✏️ ${el.placeholder}`;
         const row = el.closest(".form-row");
         if (row) {
           const lbl = row.querySelector("label");
           if (lbl) return `✏️ ${lbl.textContent.replace("*", "").trim()}`;
         }
-        return "✏️ Edit Medan";
+        const subTajuk = el.parentElement?.parentElement?.querySelector(".sub-tajuk-b");
+        if (subTajuk) return `✏️ ${subTajuk.textContent.replace(":", "").trim()}`;
+        if (el.placeholder && !el.placeholder.toLowerCase().startsWith("contoh:")) {
+          return `✏️ ${el.placeholder}`;
+        }
+        return "✏️ Edit Maklumat";
       }
 
       document.addEventListener("focusin", (e) => {
@@ -3787,25 +3796,24 @@ Portal rasmi : jtksm.mohr.gov.my
         if (el.tagName === "INPUT" && jenisSah.includes((el.type || "text").toLowerCase()) && !el.readOnly && !el.disabled) {
           targetAsal = el;
           floatLabel.textContent = kesanLabelMedan(el);
-          floatInput.type = el.type === "number" ? "number" : "text";
-          floatInput.step = el.step || "";
+          floatInput.inputMode = el.type === "number" ? "decimal" : (el.type === "email" ? "email" : "text");
           floatInput.placeholder = el.placeholder || "";
           floatInput.value = el.value;
           overlay.classList.add("aktif");
 
           setTimeout(() => {
             floatInput.focus();
-            if (floatInput.type === "text") {
-              const len = floatInput.value.length;
-              floatInput.setSelectionRange(len, len);
-            }
+            const len = floatInput.value.length;
+            floatInput.setSelectionRange(len, len);
           }, 30);
         }
       });
 
       floatInput.addEventListener("input", () => {
         if (!targetAsal) return;
-        targetAsal.value = floatInput.value;
+        // Buang aksara baris baharu (Enter) supaya kekal bersih untuk medan input asal
+        const nilaiBersih = floatInput.value.replace(/\r?\n/g, " ");
+        targetAsal.value = nilaiBersih;
         targetAsal.dispatchEvent(new Event("input", { bubbles: true }));
       });
 
@@ -3815,7 +3823,6 @@ Portal rasmi : jtksm.mohr.gov.my
         floatInput.blur();
       }
 
-      // Klik pada kawasan latar belakang kabur di luar kad juga akan menutup pop-up
       overlay.addEventListener("click", (e) => {
         if (e.target === overlay) {
           tutupFloatingBar();
