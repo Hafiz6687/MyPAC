@@ -642,9 +642,17 @@
       }
 
       .preview-scroll-area {
-        padding: 12px 6px;
-        justify-content: flex-start;
-        overflow-x: auto;
+        display: block !important;
+        padding: 12px;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #previewKandunganBorangAduan {
+        width: max-content;
+        min-width: 210mm;
+        margin: 0 auto;
       }
     }
 
