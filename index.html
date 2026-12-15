@@ -648,6 +648,57 @@
       }
     }
 
+    /* Paparan Kad Penuh untuk Senarai Tugasan pada Skrin Telefon Potret (<= 768px) */
+    @media screen and (max-width: 768px) {
+      #view-senarai-tugasan .aduan-table,
+      #view-senarai-tugasan .aduan-table tbody,
+      #view-senarai-tugasan .aduan-table tr,
+      #view-senarai-tugasan .aduan-table td {
+        display: block;
+        width: 100%;
+      }
+
+      #view-senarai-tugasan .aduan-table thead {
+        display: none;
+      }
+
+      #view-senarai-tugasan .aduan-table tr {
+        border: 1px solid #fbcfe8;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        background: #fffafb;
+      }
+
+      #view-senarai-tugasan .aduan-table td {
+        border: none;
+        padding: 4px 0;
+        text-align: left !important;
+      }
+
+      #view-senarai-tugasan .aduan-table td:nth-child(4)::before {
+        content: "Tarikh Periksa: ";
+        font-weight: 600;
+        color: #64748b;
+      }
+
+      #view-senarai-tugasan .aduan-table td:last-child {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #fbcfe8;
+        display: flex;
+        gap: 6px;
+        white-space: normal !important;
+      }
+
+      #view-senarai-tugasan .aduan-table td:last-child button {
+        flex: 1;
+        margin-right: 0 !important;
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+    }
+
     /* =======================================================================
        GAYA PREVIEW A4 & CETAKAN BORANG AC1-A (ARIAL, SAIZ FON RASMI)
        ======================================================================= */
