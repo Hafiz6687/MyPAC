@@ -1469,8 +1469,10 @@ Portal rasmi : jtksm.mohr.gov.my
               * Formula: <strong id="labelFormulaAktif">Luas Bilik ÷ 3.6 m² | 1 Tandas : 6 Pekerja (Bukan Dormitori)</strong> | Bilik > 10 akan menjana <strong>Lampiran 1</strong>.
             </span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <input type="number" id="bilTambahBaris" class="form-control" style="width: 64px; padding: 4px 6px; text-align: center; font-weight: 700; font-size: 12.5px;" placeholder="1" min="1" max="100" title="Bilangan baris untuk ditambah serentak" />
-              <button type="button" class="btn-primary" style="padding: 5px 12px; font-size: 12px;" onclick="tambahBarisBilik()">+ Tambah Ruang Tidur</button>
+              <span id="kumpulanTambahManualBilik" style="display: inline-flex; align-items: center; gap: 6px;">
+                <input type="number" id="bilTambahBaris" class="form-control" style="width: 64px; padding: 4px 6px; text-align: center; font-weight: 700; font-size: 12.5px;" placeholder="1" min="1" max="100" title="Bilangan baris untuk ditambah serentak" />
+                <button type="button" class="btn-primary" style="padding: 5px 12px; font-size: 12px;" onclick="tambahBarisBilik()">+ Tambah Ruang Tidur</button>
+              </span>
               <button type="button" class="btn-sm-del" style="padding: 5px 10px; font-size: 12px;" onclick="kosongkanSemuaBilik()" title="Kosongkan semua baris jadual">🗑️ Kosongkan Semua</button>
             </div>
           </div>
@@ -1480,10 +1482,7 @@ Portal rasmi : jtksm.mohr.gov.my
               <thead>
                 <tr>
                   <th style="width: 42px; text-align: center;">Bil</th>
-                  <th style="text-align: center;">
-                    <div>Ruang Tidur</div>
-                    <div id="remarkRuangTidur" style="display: none; font-size: 10.5px; font-weight: 400; color: #64748b; margin-top: 2px;">(B=Blok, T=Tingkat, U=Unit)</div>
-                  </th>
+                  <th style="text-align: center;">Ruang Tidur</th>
                   <th style="width: 90px; text-align: center;">Panjang (m)</th>
                   <th style="width: 90px; text-align: center;">Lebar (m)</th>
                   <th style="width: 105px; text-align: center;">Saiz Keluasan (m²)</th>
@@ -2131,9 +2130,9 @@ Portal rasmi : jtksm.mohr.gov.my
       const isPukal = mod === "pukal_sama";
       document.getElementById("panelInputPukal").style.display = isPukal ? "block" : "none";
 
-      const remarkEl = document.getElementById("remarkRuangTidur");
-      if (remarkEl) {
-        remarkEl.style.display = isPukal ? "block" : "none";
+      const kumpulanManual = document.getElementById("kumpulanTambahManualBilik");
+      if (kumpulanManual) {
+        kumpulanManual.style.display = isPukal ? "none" : "inline-flex";
       }
 
       renderJadualBilikTidur();
@@ -2161,21 +2160,23 @@ Portal rasmi : jtksm.mohr.gov.my
         senaraiBilikTidur = [];
       }
 
-      const ringkasKod = (huruf, val) => {
+      const bersihkanNilai = (val, corakAwalan) => {
         const v = (val || "").trim();
         if (!v) return "";
-        const bersih = v.replace(/^(blok|block|b|tingkat|tgkat\.?|tkt\.?|aras|level|t|unit|bilik|u)\s*/i, "").trim();
-        return `${huruf}${bersih || v}`;
+        return v.replace(corakAwalan, "").trim() || v;
       };
 
-      const kodBlok = ringkasKod("B", blok);
-      const kodTingkat = ringkasKod("T", tingkat);
-      const hurufUnit = prefix.trim().toLowerCase().startsWith("bilik") ? "B" : "U";
+      const nilaiBlok = bersihkanNilai(blok, /^(blok|block)\s*/i);
+      const nilaiTingkat = bersihkanNilai(tingkat, /^(tingkat|tgkat\.?|tkt\.?|aras|level)\s*/i);
+      const labelUnit = prefix.trim().toLowerCase().startsWith("bilik") ? "Bilik" : "Unit";
+
+      const bahagianBlok = nilaiBlok ? `Blok=${nilaiBlok}` : "";
+      const bahagianTingkat = nilaiTingkat ? `Tingkat=${nilaiTingkat}` : "";
 
       for (let i = 0; i < bil; i++) {
         const noSemasa = mulaNo + i;
-        const kodUnit = `${hurufUnit}${noSemasa}`;
-        const namaPenuh = [kodBlok, kodTingkat, kodUnit].filter(Boolean).join(" ");
+        const bahagianUnit = `${labelUnit}=${noSemasa}`;
+        const namaPenuh = [bahagianBlok, bahagianTingkat, bahagianUnit].filter(Boolean).join(", ");
         senaraiBilikTidur.push({
           nama: namaPenuh,
           panjang: panjang > 0 ? panjang : "",
@@ -2243,7 +2244,7 @@ Portal rasmi : jtksm.mohr.gov.my
       }
 
       const mod = document.querySelector('input[name="modInputBilik"]:checked')?.value;
-      const placeholderRuang = mod === "pukal_sama" ? "cth: B1 T1 U1" : "No. Bilik";
+      const placeholderRuang = mod === "pukal_sama" ? "cth: Blok=A, Tingkat=Ground floor, Unit=1" : "No. Bilik";
 
       tbody.innerHTML = senaraiBilikTidur
         .map((b, i) => {
