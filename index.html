@@ -1075,6 +1075,23 @@ Portal rasmi : jtksm.mohr.gov.my
               </div>
             </div>
           </div>
+
+          <hr class="dashed-divider" style="margin: 14px 0;" />
+
+          <div class="form-grid-2" style="margin-bottom: 0;">
+            <div>
+              <div class="form-row" style="grid-template-columns: 185px 1fr; margin-bottom: 0;">
+                <label>No. Ruj. Surat PBT <span style="font-weight:400; color:#64748b; font-size:11px;">(Excel)</span></label>
+                <div><input type="text" id="acNoRujPbt" class="form-control" placeholder="Contoh: MPK/599/800/AP.34/26" /></div>
+              </div>
+            </div>
+            <div>
+              <div class="form-row" style="grid-template-columns: 185px 1fr; margin-bottom: 0;">
+                <label>Tarikh Surat PBT <span style="font-weight:400; color:#64748b; font-size:11px;">(Excel)</span></label>
+                <div><input type="date" id="acTarikhSuratPbt" class="form-control" style="max-width: 220px;" /></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2491,6 +2508,8 @@ Portal rasmi : jtksm.mohr.gov.my
         noPermohonan: document.getElementById("acNoPermohonan").value.trim(),
         tarikhPemeriksaanIso: document.getElementById("acTarikhPemeriksaan").value,
         jenisPermohonan: document.getElementById("acJenisPermohonan").value,
+        noRujPbt: document.getElementById("acNoRujPbt")?.value.trim() || "",
+        tarikhSuratPbtIso: document.getElementById("acTarikhSuratPbt")?.value || "",
 
         namaSyarikat: document.getElementById("acNamaSyarikat").value.trim(),
         alamatSyarikat: document.getElementById("acAlamatSyarikat").value.trim(),
@@ -2581,6 +2600,8 @@ Portal rasmi : jtksm.mohr.gov.my
       document.getElementById("acNoPermohonan").value = d.noPermohonan || "";
       document.getElementById("acTarikhPemeriksaan").value = d.tarikhPemeriksaanIso || "";
       document.getElementById("acJenisPermohonan").value = d.jenisPermohonan || "Pembaharuan";
+      if (document.getElementById("acNoRujPbt")) document.getElementById("acNoRujPbt").value = d.noRujPbt || "";
+      if (document.getElementById("acTarikhSuratPbt")) document.getElementById("acTarikhSuratPbt").value = d.tarikhSuratPbtIso || "";
 
       document.getElementById("acNamaSyarikat").value = d.namaSyarikat || "";
       document.getElementById("acAlamatSyarikat").value = d.alamatSyarikat || "";
@@ -3853,6 +3874,18 @@ Portal rasmi : jtksm.mohr.gov.my
         kadarSewa = d.cajPekerjaJenis === "Bayaran" ? (d.cajPekerjaRm || "0") : "0";
       }
 
+      // Ringkasan Ulasan PBT Bertulis (Surat PBT)
+      const noRujPbtVal = (d.noRujPbt || "").trim().toUpperCase();
+      const tarikhPbtVal = d.tarikhSuratPbtIso ? formatTarikhPenuhMY(d.tarikhSuratPbtIso).toUpperCase() : "";
+      let ulasanPbtTeks = "";
+      if (noRujPbtVal && tarikhPbtVal) {
+        ulasanPbtTeks = `SURAT PBT No. Ruj.: ${noRujPbtVal} BERTARIKH ${tarikhPbtVal} DIRUJUK`;
+      } else if (noRujPbtVal) {
+        ulasanPbtTeks = `SURAT PBT No. Ruj.: ${noRujPbtVal} DIRUJUK`;
+      } else if (tarikhPbtVal) {
+        ulasanPbtTeks = `SURAT PBT BERTARIKH ${tarikhPbtVal} DIRUJUK`;
+      }
+
       // Ringkasan Ulasan JTK daripada kotak Justifikasi
       const barisJustifikasi = (d.justifikasiTeks || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       const ayatBerdasarkan = barisJustifikasi.find((s) => s.toLowerCase().startsWith("berdasarkan")) || "";
@@ -3944,7 +3977,7 @@ Portal rasmi : jtksm.mohr.gov.my
                 <td style="${tdNumStyle}">${kapDisyorkan}</td>
                 <td style="${tdNumStyle}">${kadarSewa}</td>
                 <td style="${tdStyle}">${(d.catatanKananMs3 || "").toUpperCase()}</td>
-                <td style="${tdStyle}"></td>
+                <td style="${tdStyle}">${ulasanPbtTeks}</td>
                 <td style="${tdStyle}">${ulasanJtk}</td>
                 <td style="${tdStyle}"></td>
                 <td style="${tdStyle}"></td>
